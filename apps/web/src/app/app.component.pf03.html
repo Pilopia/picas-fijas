@@ -28,8 +28,204 @@
   }
   @if (screen === 'online') {<section class="panel online-room" aria-labelledby="online-title"><div class="section-heading"><div><p class="eyebrow">SALA PRIVADA · {{ onlineMode === 'race' ? 'CARRERA' : 'DUELO' }}</p><h2 id="online-title">{{ onlinePhase === 'playing' ? 'Partida online' : onlinePhase === 'finished' ? 'Resultado online' : onlinePhase === 'reconnecting' ? 'Reconexión' : 'Juega con otra persona' }}</h2></div><span class="online-state" role="status">{{ onlineStatus === 'connected' ? 'Conectado' : onlineStatus === 'connecting' ? 'Conectando…' : 'Sin conexión' }}</span></div>@if (onlinePhase === 'waiting') {<p>Comparte el código de sala; tu credencial privada no se comparte.</p><div class="online-actions"><button type="button" class="primary-button compact" (click)="connectOnline()">Conectar</button><button type="button" class="secondary-button" (click)="createOnlineRoom()" [disabled]="onlineStatus !== 'connected'">Crear sala</button></div><label for="room-code">Código de sala</label><input id="room-code" autocomplete="off" [value]="onlineRoomCode" (input)="onlineRoomCode = $any($event.target).value" placeholder="ABCDE"><button type="button" class="primary-button compact" (click)="joinOnlineRoom()" [disabled]="onlineStatus !== 'connected' || !onlineRoomCode">Unirse a sala</button>} @if (onlineRoomCode && onlinePhase !== 'waiting') {<p class="room-code" aria-label="Código de sala">Sala {{ onlineRoomCode }}</p>} @if (onlinePhase === 'ready') {<p role="status">La sala está llena. Ambos participantes deben estar listos.</p><button type="button" class="primary-button compact" (click)="readyOnline()">Estoy listo</button>} @if (onlinePhase === 'playing') {<div class="online-game"><p>Reloj autoritativo · intentos propios visibles</p><label for="online-guess">Tu tentativa</label><input id="online-guess" inputmode="numeric" maxlength="6" [value]="onlineGuess" (input)="onlineGuess = $any($event.target).value"><button type="button" class="primary-button compact" (click)="submitOnlineGuess()">Confirmar tentativa</button></div>} @if (onlinePhase === 'reconnecting') {<div class="reconnect-state" role="status"><p>Partida pausada durante la gracia de reconexión.</p><button type="button" class="primary-button compact" (click)="reconnectOnline()">Reintentar</button><button type="button" class="link-button" (click)="resignOnline()">Renunciar</button></div>} @if (onlinePhase === 'finished') {<p role="status">{{ onlineResult?.outcome || 'La partida terminó' }}. El resumen rival sólo aparece ahora.</p>}@if (onlineCredential) {<p class="credential" role="status">Credencial privada guardada en este navegador.</p>}@if (onlineError) {<p class="error-message" role="alert">{{ onlineError }}</p>}<div class="button-row"><button type="button" class="secondary-button" (click)="goHome()">Volver al inicio</button></div></section>}
   @if (screen === 'tutorial') {<section class="panel tutorial" aria-labelledby="tutorial-title"><div class="section-heading"><div><p class="eyebrow">GUÍA RÁPIDA</p><h2 id="tutorial-title">Cómo jugar</h2></div><span class="offline-badge">Sin conexión</span></div><div class="tutorial-grid"><article><span aria-hidden="true">✦</span><h3>Objetivo y fijas</h3><p>Descubre el código secreto. Una fija es un dígito correcto en la posición correcta.</p></article><article><span aria-hidden="true">◌</span><h3>Picas</h3><p>Un pica es un dígito correcto en otra posición. Lee primero las fijas y luego las picas.</p></article><article><span aria-hidden="true">⌨</span><h3>Entrada y notas</h3><p>Escribe con teclado o toca los dígitos. Tus notas de dígitos y posiciones son manuales.</p></article><article><span aria-hidden="true">?</span><h3>Ayudas responsables</h3><p>Dispones de hasta tres orientaciones basadas sólo en tu historial, nunca del secreto.</p></article></div><div class="button-row"><button type="button" class="secondary-button" (click)="goHome()">Volver al inicio</button><button type="button" class="primary-button compact" (click)="goHome()">Ir a configuración</button></div></section>}
-  @if (screen === 'game' && (game || competitive)) {<section class="game-panel panel" aria-labelledby="game-title"><div class="section-heading"><div><p class="eyebrow">PARTIDA · {{ modeLabel() }}</p><h2 id="game-title">{{ isCompetitive() ? (mode === 'bot-race' ? 'Carrera contra La máquina' : 'Duelo contra La máquina') : 'Tu tablero está listo · Encuentra el código' }}</h2></div><span class="offline-badge">Disponible sin conexión</span></div><div class="game-layout"><div class="game-active"><div class="game-meta"><span><strong>Tiempo</strong><b>{{ elapsed }} s</b></span><span><strong>Intentos</strong><b>{{ activeHistory().length }}</b></span>@if (isCompetitive()) {<span><strong>Oponente</strong><b>La máquina</b></span>} @else {<span><strong>Ayudas</strong><b>{{ helpsUsed }}/3</b></span>}</div>@if (isCompetitive() && botStatus === 'calculating') {<p class="bot-status" role="status">La máquina está calculando… {{ botProgress * 100 | number:'1.0-0' }}%</p>}<div class="active-input" aria-label="Entrada activa" aria-live="polite">{{ input || '·'.repeat(activeConfig()?.length ?? 3) }}</div><p id="input-help" class="hint">Teclado: escribe {{ activeConfig()?.length }} dígitos y pulsa Enter.</p><div class="digit-pad" aria-label="Controles de dígitos">@for (digit of ['1','2','3','4','5','6','7','8','9','0']; track digit) {<button type="button" [attr.aria-label]="'Añadir dígito ' + digit" (click)="addDigit(digit)">{{ digit }}</button>}</div><div class="button-row"><button type="button" class="secondary-button" (click)="eraseDigit()">Borrar</button><button type="button" class="primary-button compact" (click)="confirmGuess()" [disabled]="isCompetitive() && botStatus === 'calculating'">Confirmar</button></div><p id="input-error" class="error-message" role="alert" [hidden]="!inputError">{{ inputError }}</p>@if (!isCompetitive()) {<div class="notes"><label for="digit-notes">Notas de dígitos</label><textarea id="digit-notes" rows="2" [value]="notes.digits" (input)="updateNote('digits', $event)"></textarea><label for="position-notes">Notas de posiciones</label><textarea id="position-notes" rows="2" [value]="notes.positions" (input)="updateNote('positions', $event)"></textarea></div><div class="help-box"><button type="button" class="secondary-button" (click)="requestHelp()">Pedir ayuda ({{ 3 - helpsUsed }})</button><p role="status" [hidden]="!helpMessage">{{ helpMessage }}</p></div>}<button type="button" class="link-button" (click)="abandon()">Abandonar partida</button>@if (!isCompetitive()) {<button type="button" class="secondary-button legacy-action" (click)="addDigit('0'); confirmGuess()">Registrar intento local</button>}</div><aside class="history" aria-label="Historial de intentos"><h3>Historial <span>{{ activeHistory().length }}</span></h3><p class="recent-result">{{ isCompetitive() && mode === 'bot-race' ? 'Intentos rivales ocultos hasta el resultado.' : 'Historial propio' }}</p><div class="history-scroll">@for (entry of activeHistory().slice().reverse(); track entry.at) {<div class="history-row"><strong>{{ entry.guess }}</strong><span>{{ entry.score.fixed }} F · {{ entry.score.picas }} P</span></div>}</div></aside></div></section>}
-  @if (screen === 'result' && (game?.result || competitive?.result)) {<section class="panel result-panel" aria-labelledby="result-title"><p class="eyebrow">RESULTADO</p><h2 id="result-title">{{ resultLabel() }}</h2><p>{{ resultReason() }}</p><div class="result-stats">@if (competitive) {<span><strong>Oponente</strong><b>La máquina</b></span>} @else {<span><strong>Código</strong><b>{{ game?.secret }}</b></span>}<span><strong>Tiempo</strong><b>{{ elapsed }} s</b></span><span><strong>Intentos</strong><b>{{ activeHistory().length }}</b></span></div><div class="button-row"><button type="button" class="primary-button compact" (click)="replay()">Volver a jugar</button><button type="button" class="secondary-button" (click)="goHome()">Cambiar nivel</button><button type="button" class="secondary-button" (click)="goHome()">Ir al inicio</button></div></section>}
+  @if (screen === 'game' && (game || competitive)) {
+    <section class="game-panel panel" aria-labelledby="game-title">
+      <!-- Game Top Bar with Stitch Party header -->
+      <div class="game-top-bar">
+        <div class="game-brand">
+          <div class="brand-dice">🎲</div>
+          <div class="brand-title-wrap">
+            <h2 id="game-title">{{ isCompetitive() ? (mode === 'bot-race' ? 'Carrera contra La máquina' : 'Duelo contra La máquina') : 'Tu tablero está listo · Encuentra el código' }}</h2>
+            <span class="party-chip">Party</span>
+          </div>
+        </div>
+        <div class="game-controls-top">
+          <button type="button" class="ctrl-btn" (click)="playSound('offer')" aria-label="Sonido"><span>🔊</span></button>
+          <button type="button" class="ctrl-btn" (click)="toggleNotes()" aria-label="Notas de Deducción"><span>📝</span><span>Notas</span></button>
+          <button type="button" class="ctrl-btn exit-btn" (click)="abandon()" aria-label="Salir"><span>✕</span><span>Salir</span></button>
+        </div>
+      </div>
+
+      <!-- Match status chips bar -->
+      <div class="match-chips-bar">
+        <div class="flex items-center gap-2">
+          <span class="turn-badge">Turno {{ activeHistory().length + 1 }}</span>
+          <span class="timer-chip">⏱️ {{ formatElapsed(elapsed) }}</span>
+        </div>
+        <span class="length-chip">🔒 {{ activeConfig()?.length }} Dígitos</span>
+        <span class="offline-badge">Disponible sin conexión</span>
+      </div>
+
+      <!-- Combatant strip for bot duel/race -->
+      @if (isCompetitive()) {
+        <div class="combatant-strip">
+          <div class="combatant-badge"><span>👤</span><span>Tú</span><span class="turn-badge" style="font-size:9px;padding:1px 6px;">T{{ activeHistory().length + 1 }}</span></div>
+          <span style="font-weight:900;opacity:0.5;">VS</span>
+          <div class="combatant-badge">
+            <span>🤖</span><span>Rival virtual</span>
+            @if (botStatus === 'calculating') {
+              <span class="bot-status animate-pulse" role="status" style="font-size:10px;color:#7047eb;font-weight:800;">La máquina está calculando… {{ botProgress * 100 | number:'1.0-0' }}%</span>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Game Meta for tests & accessibility -->
+      <div class="game-meta flex items-center justify-between text-xs px-1" style="font-weight:700;">
+        <div class="flex items-center gap-2">
+          <span>Tiempo: <b>{{ elapsed }} s</b></span>
+          <span>Intentos: <b>{{ activeHistory().length }}</b></span>
+          @if (isCompetitive()) { <span>Oponente: <b>La máquina</b></span> }
+        </div>
+        @if (!isCompetitive()) {
+          <div class="flex items-center gap-2">
+            <span>Ayudas: <b>{{ helpsUsed }}/3</b></span>
+            <button type="button" class="secondary-button" style="padding:2px 8px;font-size:11px;" (click)="requestHelp()">Pedir ayuda ({{ 3 - helpsUsed }})</button>
+          </div>
+        }
+      </div>
+      @if (!isCompetitive() && helpMessage) {
+        <p role="status" class="hint" style="font-size:11px;margin:2px 0;">{{ helpMessage }}</p>
+      }
+
+      <!-- Main Game Layout: Input and Keypad on one side, History on the other -->
+      <div class="game-layout">
+        <div class="game-active">
+          <!-- Tactile Chunky Guess Slots -->
+          <div class="guess-slots-container">
+            <div class="slots-header">
+              <span class="slots-header-tag"><span class="pulse-dot"></span> Tu Intento Actual</span>
+              <span class="slots-hint">Toca teclas para llenar</span>
+            </div>
+            <div class="active-input guess-slots-row" aria-label="Entrada activa" aria-live="polite">
+              @for (slot of guessSlots(); track $index) {
+                <div class="guess-slot" [class.filled]="!slot.empty" [class.active]="slot.active" [class.empty]="slot.empty && !slot.active">
+                  <span>{{ slot.digit || (slot.active ? '?' : '·') }}</span>
+                  @if (!slot.empty) { <span class="slot-bar"></span> }
+                </div>
+              }
+            </div>
+          </div>
+          <p id="input-help" class="hint" style="font-size:11px;margin:1px 0;">Teclado: escribe {{ activeConfig()?.length }} dígitos y pulsa Enter.</p>
+          <p id="input-error" class="error-message" role="alert" [hidden]="!inputError">{{ inputError }}</p>
+
+          <!-- Quick Deduction Scratchpad Bar (0-9 pills) -->
+          <div class="deduce-bar" id="notes-bar">
+            <span class="deduce-label">Deduce:</span>
+            <div class="deduce-pills-grid">
+              @for (digit of ['0','1','2','3','4','5','6','7','8','9']; track digit) {
+                <button type="button" class="deduce-pill" [class.neutral]="!deduceStates[digit] || deduceStates[digit] === 'neutral'" [class.discarded]="deduceStates[digit] === 'discarded'" [class.confirmed]="deduceStates[digit] === 'confirmed'" (click)="toggleDeduce(digit)">{{ digit }}</button>
+              }
+            </div>
+          </div>
+
+          <!-- Tactile 3D Keypad -->
+          <div class="digit-pad tactile-keypad" aria-label="Controles de dígitos">
+            <div class="keypad-grid">
+              <button type="button" class="key-btn" [attr.aria-label]="'Añadir dígito 1'" [disabled]="isDigitDisabled('1')" (click)="addDigit('1')">1</button>
+              <button type="button" class="key-btn" [attr.aria-label]="'Añadir dígito 2'" [disabled]="isDigitDisabled('2')" (click)="addDigit('2')">2</button>
+              <button type="button" class="key-btn" [attr.aria-label]="'Añadir dígito 3'" [disabled]="isDigitDisabled('3')" (click)="addDigit('3')">3</button>
+              <button type="button" class="key-btn" [attr.aria-label]="'Añadir dígito 4'" [disabled]="isDigitDisabled('4')" (click)="addDigit('4')">4</button>
+              <button type="button" class="key-btn" [attr.aria-label]="'Añadir dígito 5'" [disabled]="isDigitDisabled('5')" (click)="addDigit('5')">5</button>
+              <button type="button" class="key-btn" [attr.aria-label]="'Añadir dígito 6'" [disabled]="isDigitDisabled('6')" (click)="addDigit('6')">6</button>
+              <button type="button" class="key-btn" [attr.aria-label]="'Añadir dígito 7'" [disabled]="isDigitDisabled('7')" (click)="addDigit('7')">7</button>
+              <button type="button" class="key-btn" [attr.aria-label]="'Añadir dígito 8'" [disabled]="isDigitDisabled('8')" (click)="addDigit('8')">8</button>
+              <button type="button" class="key-btn" [attr.aria-label]="'Añadir dígito 9'" [disabled]="isDigitDisabled('9')" (click)="addDigit('9')">9</button>
+              <button type="button" class="key-btn key-borrar secondary-button" (click)="eraseDigit()" aria-label="Borrar"><span>⌫ Borrar</span></button>
+              <button type="button" class="key-btn" [attr.aria-label]="'Añadir dígito 0'" [disabled]="isDigitDisabled('0')" (click)="addDigit('0')">0</button>
+              <button type="button" class="key-btn key-confirmar primary-button compact" (click)="confirmGuess()" [disabled]="isCompetitive() && botStatus === 'calculating'" aria-label="Confirmar"><span>✓ Confirmar</span></button>
+            </div>
+          </div>
+
+          <!-- Freeform Notes -->
+          <div class="notes" style="padding: 4px; border: 1px dashed rgba(112,71,235,0.3); border-radius: 8px;">
+            <div class="flex items-center justify-between" style="font-size:10px;font-weight:800;">
+              <label for="digit-notes">Notas dígitos</label>
+              <label for="position-notes">Notas posiciones</label>
+            </div>
+            <div class="flex gap-2">
+              <textarea id="digit-notes" rows="1" [value]="notes.digits" (input)="updateNote('digits', $event)" placeholder="Descartes..."></textarea>
+              <textarea id="position-notes" rows="1" [value]="notes.positions" (input)="updateNote('positions', $event)" placeholder="Posiciones..."></textarea>
+            </div>
+          </div>
+
+          <button type="button" class="link-button" (click)="abandon()">Abandonar partida</button>
+          @if (!isCompetitive()) {
+            <button type="button" class="secondary-button legacy-action" style="font-size:10px;padding:2px 6px;margin:2px auto;display:block;opacity:0.6;" (click)="addDigit('0'); confirmGuess()">Registrar intento local</button>
+          }
+        </div>
+
+        <!-- Scrollable History List -->
+        <aside class="history" aria-label="Historial de intentos">
+          <div class="history-header-stitch">
+            <div>
+              <h3 style="font-size:13px;font-weight:900;margin:0;">Historial <span>({{ activeHistory().length }})</span></h3>
+              <p class="recent-result" style="font-size:11px;margin:0;opacity:0.7;">{{ isCompetitive() && mode === 'bot-race' ? 'Intentos rivales ocultos hasta el resultado.' : 'Recientes arriba' }}</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="fija-chip" style="font-size:10px;">🎯 Fija</span>
+              <span class="pica-chip" style="font-size:10px;">🔄 Pica</span>
+            </div>
+          </div>
+          <div class="history-scroll">
+            @for (entry of activeHistory().slice().reverse(); track entry.at; let idx = $index) {
+              <div class="history-row history-card-stitch">
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-xs opacity-60 w-5">#{{ (activeHistory().length - idx) < 10 ? '0' : '' }}{{ activeHistory().length - idx }}</span>
+                  <div class="history-tiles-row">
+                    @for (char of entry.guess.split(''); track $index) {
+                      <span class="digit-mini-tile">{{ char }}</span>
+                    }
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="fija-chip">🎯 {{ entry.score.fixed }} F</span>
+                  <span class="pica-chip">🔄 {{ entry.score.picas }} P</span>
+                </div>
+              </div>
+            }
+          </div>
+        </aside>
+      </div>
+    </section>
+  }
+  @if (screen === 'result' && (game?.result || competitive?.result)) {
+    <section class="panel result-panel results-celebration-card" aria-labelledby="result-title">
+      <div class="text-3xl mb-1">🎉</div>
+      <p class="eyebrow">RESULTADO</p>
+      <h2 id="result-title">{{ resultLabel() }}</h2>
+      <p style="font-size:14px;opacity:0.8;margin:4px 0 12px;">{{ resultReason() }}</p>
+
+      @if (game?.secret) {
+        <div style="margin: 12px 0;">
+          <p class="eyebrow" style="font-size:11px;margin-bottom:6px;">COMBINACIÓN SECRETA</p>
+          <div class="flex items-center justify-center gap-2 my-2">
+            @for (d of secretDigits(); track $index) {
+              <div class="tactile-secret-tile" [class.tile-grape]="$index === 0" [class.tile-peach]="$index === 1" [class.tile-sunny]="$index === 2" [class.tile-mint]="$index >= 3">
+                <span>{{ d }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="result-stats flex gap-3 my-4">
+        @if (competitive) {
+          <div class="stat-card-stitch"><span>Oponente</span><b>La máquina</b></div>
+        } @else {
+          <div class="stat-card-stitch"><span>Código</span><b>{{ game?.secret }}</b></div>
+        }
+        <div class="stat-card-stitch"><span>Tiempo</span><b>{{ elapsed }} s</b></div>
+        <div class="stat-card-stitch"><span>Intentos</span><b>{{ activeHistory().length }}</b></div>
+      </div>
+
+      <div class="button-row justify-center mt-4">
+        <button type="button" class="primary-button compact key-confirmar" (click)="replay()">Volver a jugar</button>
+        <button type="button" class="secondary-button" (click)="goHome()">Cambiar nivel</button>
+        <button type="button" class="secondary-button" (click)="goHome()">Ir al inicio</button>
+      </div>
+    </section>
+  }
   @if (screen === 'game') {<p class="game-context compatibility-context">Modo: <strong>{{ modeLabel() }}</strong> · Nivel: <strong>{{ selectedLevel === 'custom' ? 'Personalizado' : level()?.label }}</strong></p>@if (competitive) {<section class="public-search-strip" aria-label="Búsqueda humana en segundo plano">@if (!publicSearching) {<button type="button" class="secondary-button" (click)="startPublicSearch()">Buscar rival humano en segundo plano</button>} @else {<span role="status">Buscando rival compatible · La máquina continúa</span><button type="button" class="link-button" (click)="cancelPublicSearch()">Cancelar búsqueda</button>}</section>}}
   <footer><span>Hecho con curiosidad y un poco de suerte.</span><span>Sin cuentas · Juega sin conexión</span></footer>
 </main>
