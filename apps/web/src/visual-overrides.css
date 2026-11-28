@@ -17,7 +17,7 @@
   height: 100dvh;
   max-height: 100dvh;
   overflow: hidden;
-  padding: 6px 12px;
+  padding: max(4px, env(safe-area-inset-top, 0px)) 8px max(6px, env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
 }
@@ -25,6 +25,14 @@
 .app-shell.game-started > .panel:not(.game-panel),
 .app-shell.game-started > footer {
   display: none !important;
+}
+@media (max-width: 759px) {
+  .app-shell.game-started > .topbar {
+    display: none !important;
+  }
+  .app-shell.game-started > .game-context {
+    display: none !important;
+  }
 }
 .app-shell.game-started .game-panel {
   margin: 0 auto;

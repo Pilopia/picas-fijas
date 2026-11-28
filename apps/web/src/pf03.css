@@ -13,11 +13,18 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 10px 14px;
-  gap: 6px;
+  padding: 6px 10px;
+  gap: 4px;
   background: rgba(255, 255, 255, 0.95);
-  border-radius: 24px;
+  border-radius: 20px;
   box-shadow: 0 10px 30px rgba(112, 71, 235, 0.08);
+}
+@media (min-width: 760px) {
+  .game-panel {
+    padding: 10px 14px;
+    gap: 6px;
+    border-radius: 24px;
+  }
 }
 .dark-theme .game-panel {
   background: rgba(48, 35, 77, 0.95);
@@ -51,13 +58,22 @@
   align-items: center;
   gap: 6px;
 }
-.brand-title-wrap h1 {
-  font-size: 15px;
+.brand-title-wrap h1,
+.brand-title-wrap h2 {
+  font-size: 13px;
   font-weight: 900;
   margin: 0;
+  line-height: 1.2;
   color: #24163e;
 }
-.dark-theme .brand-title-wrap h1 {
+@media (min-width: 760px) {
+  .brand-title-wrap h1,
+  .brand-title-wrap h2 {
+    font-size: 15px;
+  }
+}
+.dark-theme .brand-title-wrap h1,
+.dark-theme .brand-title-wrap h2 {
   color: #fff6e8;
 }
 .party-chip {
@@ -190,24 +206,30 @@
 
 /* Layout Split: Active Game on Left/Top, History on Right/Bottom */
 .game-layout {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   flex: 1;
   min-height: 0;
   overflow: hidden;
 }
 @media (min-width: 760px) {
   .game-layout {
-    grid-template-columns: 340px 1fr;
+    display: grid;
+    grid-template-columns: 360px 1fr;
     gap: 16px;
   }
 }
 .game-active {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   flex-shrink: 0;
+}
+@media (min-width: 760px) {
+  .game-active {
+    gap: 6px;
+  }
 }
 
 /* Guess Slots */
@@ -270,18 +292,26 @@
   width: 100%;
 }
 .guess-slot {
-  width: 44px;
-  height: 48px;
-  border-radius: 12px;
+  width: 38px;
+  height: 42px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 900;
   position: relative;
   transition: all 0.12s;
 }
 @media (min-width: 380px) {
+  .guess-slot {
+    width: 44px;
+    height: 46px;
+    font-size: 22px;
+    border-radius: 12px;
+  }
+}
+@media (min-width: 760px) {
   .guess-slot {
     width: 50px;
     height: 54px;
@@ -406,13 +436,13 @@
 /* Tactile 3D Keypad */
 .tactile-keypad {
   background: #ffffff;
-  border-radius: 16px;
-  padding: 6px;
+  border-radius: 14px;
+  padding: 4px;
   border: 1px solid #e8defa;
   box-shadow: 0 4px 10px rgba(112, 71, 235, 0.06);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 3px;
 }
 .dark-theme .tactile-keypad {
   background: #3d2e5e;
@@ -421,13 +451,13 @@
 .keypad-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
+  gap: 4px;
   width: 100%;
 }
 .key-btn {
-  height: 36px;
-  border-radius: 10px;
-  font-size: 17px;
+  height: 33px;
+  border-radius: 8px;
+  font-size: 16px;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -439,7 +469,13 @@
   box-shadow: 0 3px 0 0 #d4c9eb;
   transition: transform 0.08s, box-shadow 0.08s;
 }
-@media (min-height: 700px) {
+@media (min-height: 750px) {
+  .key-btn {
+    height: 38px;
+    font-size: 17px;
+  }
+}
+@media (min-width: 760px) {
   .key-btn {
     height: 40px;
     font-size: 18px;
@@ -482,25 +518,34 @@
 .history {
   display: flex;
   flex-direction: column;
-  min-height: 0;
+  min-height: 100px;
   flex: 1;
   overflow: hidden;
   gap: 4px;
+  background: rgba(235, 227, 255, 0.45);
+  border-radius: 14px;
+  padding: 6px 8px;
+  border: 1px solid #e8defa;
+}
+.dark-theme .history {
+  background: rgba(61, 46, 94, 0.45);
+  border-color: #574480;
 }
 .history-header-stitch {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 4px;
+  padding: 0 2px;
   flex-shrink: 0;
 }
 .history-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   padding-right: 2px;
 }
 .history-card-stitch {
@@ -508,8 +553,8 @@
   align-items: center;
   justify-content: space-between;
   background: #ffffff;
-  border-radius: 12px;
-  padding: 5px 8px;
+  border-radius: 10px;
+  padding: 4px 8px;
   border: 1px solid #e8defa;
   box-shadow: 0 2px 4px rgba(112, 71, 235, 0.04);
   flex-shrink: 0;
