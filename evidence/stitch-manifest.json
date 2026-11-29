@@ -135,4 +135,16 @@
     }
   ],
   "fallbackRationale": "Stitch queries returned UNAUTHORIZED. Fallback HTML in assets/references/ was verified and provides sufficient visual reference per Issue #1 contract without blocking."
+  ,"pf11": {
+    "change": "req-33-pf-11-fidelidad-visual-y-ergonomia-party",
+    "project": "7461201299918295899",
+    "status": "fallback_applied",
+    "blocking": false,
+    "error": "UNAUTHORIZED: This app connection requires reauthentication. Reconnect the app and try again.",
+    "screens": [
+      {"id":"1b0e461f4c614b87bb38919c75f0fa64","fallback":"assets/references/home-mobile.html","fallbackSha256":"c642ed0385adac3be6a8542ddde704527fbe278a07da874fb1b9bd97aac72a5b"},
+      {"id":"33843df735c643be803a75a306f180e6","fallback":"assets/references/classic-mobile.html","fallbackSha256":"7c561981abbce5fc209549dd6fc2f848f2b6391dfec7beb86868d64a7ee9de6d"}
+    ],
+    "runtimeDependency": false
+  }
 }

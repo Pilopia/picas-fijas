@@ -41,8 +41,9 @@
         </div>
         <div class="game-controls-top">
           <button type="button" class="ctrl-btn" (click)="playSound('offer')" aria-label="Sonido"><span>🔊</span></button>
-          <button type="button" class="ctrl-btn" (click)="toggleNotes()" aria-label="Notas de Deducción"><span>📝</span><span>Notas</span></button>
-          <button type="button" class="ctrl-btn exit-btn" (click)="abandon()" aria-label="Salir"><span>✕</span><span>Salir</span></button>
+          <button type="button" class="ctrl-btn" (click)="toggleNotes()" aria-label="Notas de Deducción"><img src="assets/icons/notes.svg" alt="" width="18" height="18"><span>Notas</span></button>
+          <button type="button" class="ctrl-btn history-toggle" (click)="toggleHistory()" [attr.aria-expanded]="historyOpen" aria-controls="history-drawer" aria-label="Abrir historial de intentos"><img src="assets/icons/trophy.svg" alt="" width="18" height="18"><span>{{ activeHistory().length }}</span></button>
+          <button type="button" class="ctrl-btn exit-btn" (click)="abandon()" aria-label="Salir"><img src="assets/icons/exit.svg" alt="" width="18" height="18"><span>Salir</span></button>
         </div>
       </div>
 
@@ -50,7 +51,7 @@
       <div class="match-chips-bar">
         <div class="flex items-center gap-2">
           <span class="turn-badge">Turno {{ activeHistory().length + 1 }}</span>
-          <span class="timer-chip">⏱️ {{ formatElapsed(elapsed) }}</span>
+          <span class="timer-chip" aria-live="polite" aria-label="Tiempo de partida"><img src="assets/icons/clock.svg" alt="" width="16" height="16"> {{ formatElapsed(elapsed) }}</span>
         </div>
         <span class="length-chip">🔒 {{ activeConfig()?.length }} Dígitos</span>
         <span class="offline-badge">Disponible sin conexión</span>
@@ -114,7 +115,7 @@
             <span class="deduce-label">Deduce:</span>
             <div class="deduce-pills-grid">
               @for (digit of ['0','1','2','3','4','5','6','7','8','9']; track digit) {
-                <button type="button" class="deduce-pill" [class.neutral]="!deduceStates[digit] || deduceStates[digit] === 'neutral'" [class.discarded]="deduceStates[digit] === 'discarded'" [class.confirmed]="deduceStates[digit] === 'confirmed'" (click)="toggleDeduce(digit)">{{ digit }}</button>
+                <button type="button" class="deduce-pill" [class.neutral]="!deduceStates[digit] || deduceStates[digit] === 'neutral'" [class.discarded]="deduceStates[digit] === 'discarded'" [class.confirmed]="deduceStates[digit] === 'confirmed'" (click)="toggleDeduce(digit)" [attr.aria-label]="deduceLabel(digit)" [attr.aria-pressed]="deduceStates[digit] !== 'neutral'">{{ digit }}</button>
               }
             </div>
           </div>
@@ -187,6 +188,14 @@
           </div>
         </aside>
       </div>
+      @if (historyOpen) {
+        <div class="history-backdrop" (click)="toggleHistory()">
+          <section id="history-drawer" class="history-drawer" role="dialog" aria-modal="true" aria-labelledby="history-drawer-title" (click)="$event.stopPropagation()">
+            <div class="section-heading"><h3 id="history-drawer-title">Historial · {{ activeHistory().length }} intentos</h3><button type="button" class="secondary-button" (click)="toggleHistory()" aria-label="Cerrar historial">Cerrar</button></div>
+            <div class="history-scroll">@for (entry of activeHistory().slice().reverse(); track entry.at) {<div class="history-row"><span>{{ entry.guess }}</span><span aria-label="Resultado">{{ entry.score.fixed }} F · {{ entry.score.picas }} P</span></div>}</div>
+          </section>
+        </div>
+      }
     </section>
   }
   @if (screen === 'result' && (game?.result || competitive?.result)) {
