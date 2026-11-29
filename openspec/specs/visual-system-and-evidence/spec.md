@@ -7,12 +7,16 @@ Establece el sistema visual local, la persistencia de tema y la trazabilidad de 
 
 ### Requirement: Temas y recursos locales
 
-La UI SHALL ofrecer tema claro y oscuro, conservar la preferencia tras recargar, usar CSS/SVG y recursos locales, y SHALL funcionar sin PrimeNG, CDN, fuentes remotas ni ilustraciones remotas en runtime. Las pantallas de duelo y carrera contra la máquina SHALL conservar controles, reloj e historial interno visibles en los viewports aplicables.
+La UI SHALL ofrecer tema claro y oscuro, conservar la preferencia tras recargar, usar CSS/SVG y recursos locales, y SHALL funcionar sin PrimeNG, CDN, fuentes remotas ni ilustraciones remotas en runtime. Las fuentes Fredoka, Quicksand y Outfit SHALL servirse desde el paquete local de la aplicación, y los iconos de control SHALL proceder de SVG locales. Las pantallas de duelo y carrera contra la máquina SHALL conservar controles, reloj e historial interno visibles en los viewports aplicables.
 
 #### Scenario: Preferencia de tema persistente
 
 - **WHEN** el usuario cambia entre tema claro y oscuro, recarga la aplicación y vuelve a abrirla
 - **THEN** la interfaz conserva el tema elegido y todos los estados visibles mantienen contraste y etiquetas comprensibles
+
+#### Scenario: Recursos visuales locales
+- **WHEN** se carga la aplicación en navegador o como PWA instalada
+- **THEN** Fredoka, Quicksand, Outfit e iconos de reloj, notas, ajustes, salir, borrar, trofeo y pistas se resuelven desde recursos empaquetados localmente, sin solicitudes de Google Fonts, CDN u otra fuente remota
 
 #### Scenario: Partida contra máquina sin scroll general
 - **WHEN** se muestra un duelo o carrera contra la máquina con historial extenso
@@ -20,7 +24,7 @@ La UI SHALL ofrecer tema claro y oscuro, conservar la preferencia tras recargar,
 
 ### Requirement: Procedencia visual y fallback
 
-Durante design y verify se SHALL consultar por ID las pantallas aprobadas del proyecto Stitch `7461201299918295899`: `duel-online-mobile.html` (`68e473f7f73e4f86adca782b86da0cba`), `race-online-mobile.html` (`9416634b2446455dbec79b148f434d39`), `duel-desktop.html` (`3838177211b144d3b6840ebf9cf7bfa7`), `race-desktop.html` (`464d2bb886424af0b419ce58290f3106`), `create-room.html` (`ca0a63e2b932407a942bfd26815ebd4c`), `join-room.html` (`2fb9e0158b5b4f3a842714601a3ba377`), `waiting.html` (`57272380a6a24ee8a1799a300728aa4e`), `reconnect.html` (`6d008404df5146b3a019b079d80038b6`), `results.html` (`72765bd741154a1c8fbf4728f8a655dd`), `stats.html` (`90ce202387c8418aafd3e5d829061065`) y `settings.html` (`7f2012d3be454c1e9cfd58203b1f4b87`); se SHALL registrar procedencia, estado de consulta y snapshot reproducible. Si Stitch no está disponible, se SHALL registrar `status: fallback_applied` y `blocking: false`, usar los HTML locales versionados como contingencia completa y no introducir Stitch como dependencia de runtime. PRODUCT-BASELINE SHALL prevalecer; los estados sin referencia explícita SHALL derivarse sin cambiar la identidad.
+Durante design y verify se SHALL consultar por ID las pantallas aprobadas del proyecto Stitch `7461201299918295899`: `duel-online-mobile.html` (`68e473f7f73e4f86adca782b86da0cba`), `race-online-mobile.html` (`9416634b2446455dbec79b148f434d39`), `duel-desktop.html` (`3838177211b144d3b6840ebf9cf7bfa7`), `race-desktop.html` (`464d2bb886424af0b419ce58290f3106`), `create-room.html` (`ca0a63e2b932407a942bfd26815ebd4c`), `join-room.html` (`2fb9e0158b5b4f3a842714601a3ba377`), `waiting.html` (`57272380a6a24ee8a1799a300728aa4e`), `reconnect.html` (`6d008404df5146b3a019b079d80038b6`), `results.html` (`72765bd741154a1c8fbf4728f8a655dd`), `stats.html` (`90ce202387c8418aafd3e5d829061065`) y `settings.html` (`7f2012d3be454c1e9cfd58203b1f4b87`); se SHALL registrar procedencia, estado de consulta y snapshot reproducible. También SHALL consultar `home-mobile.html` (`1b0e461f4c614b87bb38919c75f0fa64`) y `classic-mobile.html` (`33843df735c643be803a75a306f180e6`). Si Stitch no está disponible, se SHALL registrar `status: fallback_applied` y `blocking: false`, usar los HTML locales versionados como contingencia completa y no introducir Stitch como dependencia de runtime. PRODUCT-BASELINE SHALL prevalecer; los estados sin referencia explícita SHALL derivarse sin cambiar la identidad.
 
 #### Scenario: Referencia Stitch disponible
 
@@ -31,6 +35,10 @@ Durante design y verify se SHALL consultar por ID las pantallas aprobadas del pr
 
 - **WHEN** la consulta por ID falla durante propose, design o verify
 - **THEN** se registra el fallo, se usa el HTML versionado de `assets/references/` como respaldo y se declara bloqueo únicamente si no permite justificar la equivalencia visual; ante cobertura suficiente del fallback, la verificación no se bloquea
+
+#### Scenario: Referencias Party disponibles
+- **WHEN** se consultan las pantallas aprobadas de inicio y partida clásica
+- **THEN** se registran sus IDs, procedencia y snapshots reproducibles para comparar la implementación sin editar ni regenerar las referencias
 
 #### Scenario: Referencias de duelo y carrera disponibles
 - **WHEN** se consultan las pantallas aprobadas de duelo y carrera contra la máquina
@@ -60,6 +68,10 @@ Verify SHALL ejecutar checks reales de navegador con el executor configurado, co
 #### Scenario: Evidencia de estados online
 - **WHEN** se verifica creación, unión, espera, duelo, carrera y resultado online en un navegador real
 - **THEN** cada pantalla aplicable tiene captura comparativa PNG anotada, estado, tema, viewport, script, manifiesto y resultado trazable en Git y PR
+
+#### Scenario: Comparación con referencias Party
+- **WHEN** se verifica el inicio y la partida clásica en los viewports móviles contractuales
+- **THEN** existe evidencia gráfica observable de la implementación comparada con `home-mobile.html` y `classic-mobile.html`, con diferencias justificadas y resultado trazable
 
 ### Requirement: Procedencia visual de salas públicas
 
