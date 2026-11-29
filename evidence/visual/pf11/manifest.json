@@ -1,0 +1,14 @@
+{
+  "change": "req-33-pf-11-fidelidad-visual-y-ergonomia-party",
+  "runner": "e2e/pf11-party.spec.ts",
+  "viewports": ["360x640", "390x844", "1280x720"],
+  "theme": "light",
+  "screenshots": [
+    {"path":"home-light-360x640.png","sha256":"2192cb9720e519b03cdbd6b558b42ef9d9509ec7596d7e824ed1a9bd978de8f2"},
+    {"path":"home-light-390x844.png","sha256":"d55001db63c97bd288ab6012e194ed41692b02c93aae0ef3c35eb6675116381a"},
+    {"path":"home-light-1280x720.png","sha256":"96583ad9025177cb8b82264a65eab8fe3b34ae163513ef8b74c6cd038de41496"},
+    {"path":"classic-light-360x640.png","sha256":"36f3426029d4a187622d029cc790d739ebb433cccfb4faafccc3bae9ec68afe0"},
+    {"path":"classic-light-390x844.png","sha256":"037c0a06130b90a6eaf1e2df1c101b65442f5f73bbc208ce49af9e2905d211e1"},
+    {"path":"classic-light-1280x720.png","sha256":"5b6f5efdd7086ea4969fb42b34e11c2638db9d31990f743a94fa6709d43ba129"}
+  ]
+}

@@ -1,4 +1,7 @@
 Copyright 2026 Beastie Studio
 
+Las fuentes Fredoka, Quicksand y Outfit se distribuyen localmente bajo OFL-1.1;
+los textos de licencia correspondientes se conservan junto a cada archivo .ttf.
+
 Los archivos de audio, iconos e ilustraciones de este directorio son originales
 de este repositorio y se distribuyen bajo licencia dual MIT o Apache-2.0.

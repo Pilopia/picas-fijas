@@ -12,6 +12,16 @@
     {"path":"assets/icons/favicon.svg","format":"SVG","license":"ORIGINAL","consumer":"index.html"},
     {"path":"assets/icons/icon-192.svg","format":"SVG","license":"ORIGINAL","consumer":"manifest.webmanifest"},
     {"path":"assets/icons/icon-512.svg","format":"SVG","license":"ORIGINAL","consumer":"manifest.webmanifest"},
+    {"path":"assets/icons/clock.svg","format":"SVG","license":"ORIGINAL","consumer":"game-timer"},
+    {"path":"assets/icons/notes.svg","format":"SVG","license":"ORIGINAL","consumer":"game-notes"},
+    {"path":"assets/icons/settings.svg","format":"SVG","license":"ORIGINAL","consumer":"settings"},
+    {"path":"assets/icons/exit.svg","format":"SVG","license":"ORIGINAL","consumer":"game-shell"},
+    {"path":"assets/icons/delete.svg","format":"SVG","license":"ORIGINAL","consumer":"keypad"},
+    {"path":"assets/icons/trophy.svg","format":"SVG","license":"ORIGINAL","consumer":"statistics"},
+    {"path":"assets/icons/hint.svg","format":"SVG","license":"ORIGINAL","consumer":"tutorial"},
+    {"path":"assets/fonts/Fredoka-Variable.ttf","format":"TTF","license":"OFL-1.1","source":"Google Fonts / ofl/fredoka","sha256":"2ba02e68b152868aef8a28e24b3648c7d457fe6f25c761f2c2c53fb61a73fc8"},
+    {"path":"assets/fonts/Quicksand-Variable.ttf","format":"TTF","license":"OFL-1.1","source":"Google Fonts / ofl/quicksand","sha256":"39c9b64223561f56aaff6062a6f04063c4fc86809ad6768722c06614d977e1cc"},
+    {"path":"assets/fonts/Outfit-Variable.ttf","format":"TTF","license":"OFL-1.1","source":"Google Fonts / ofl/outfit","sha256":"fc7287273e66929776e2ba54f144fe699080bec29f61bf649d70d871468aeade"},
     {"path":"offline.html","format":"HTML","license":"ORIGINAL","consumer":"pf-sw.js:fallback"}
   ]
 }
