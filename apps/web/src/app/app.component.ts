@@ -4,7 +4,7 @@ import { OnlineClient, type OnlineClientState, type OnlineMessage } from './onli
 import { acceptResult, calculateStatistics, DEFAULT_PREFERENCES, evaluateMedals, listResults, readPreferences, resetPreferences, savePreferences, type GameMode, type Medal, type Preferences, type ResultFilter, type Statistics } from './local-progress';
 import { abandonIndividual, calculateMachineGuess, configFromLevel, createDuelState, createIndividualState, createMachineConfig, createParticipantSnapshot, createRaceState, getIndividualGuidance, generateSecret, IndividualNotes, IndividualState, isValidCustomLevel, LEVELS, MODES, ModeId, MachineDifficulty, RaceState, DuelState, seededIndexSource, serialize, submitDuelAttempt, submitIndividualAttempt, submitRaceAttempt, validateSecret } from '@picas-fijas/game-core';
 import { createAudiovisualPolicy, motionReduced, type SoundEvent } from './audiovisual-policy';
-import { createGameTimer, formatGameTime } from './game-timer';
+import { createGameTimer, formatGameTime, formatFriendlyDuration } from './game-timer';
 import { Subscription } from 'rxjs';
 type Screen = 'configuration' | 'tutorial' | 'online' | 'game' | 'result' | 'stats' | 'settings';
 type OnlineScreen = 'create-room.html' | 'join-room.html' | 'waiting.html' | 'duel-online-mobile.html' | 'race-online-mobile.html' | 'duel-desktop.html' | 'race-desktop.html' | 'reconnect.html' | 'results.html' | 'public-list.html' | 'public-queue.html' | 'public-offer.html';
@@ -104,6 +104,7 @@ export class AppComponent implements OnDestroy {
   toggleHistory() { this.historyOpen = !this.historyOpen; }
   guessSlots() { const len = this.activeConfig()?.length ?? 4; const s = []; for (let i = 0; i < len; i++) { const d = this.input[i] ?? ''; s.push({ digit: d, active: i === this.input.length, empty: !d }); } return s; }
   formatElapsed(sec: number) { return formatGameTime(sec); }
+  formatFriendlyDuration(sec: number) { return formatFriendlyDuration(sec); }
   secretDigits() { const sec = this.game?.secret ?? ''; return sec ? sec.split('') : Array.from({ length: this.activeConfig()?.length ?? 4 }, () => '?'); }
   isDigitDisabled(digit: string) { const cfg = this.activeConfig(); if (!cfg) return false; if (this.isCompetitive() && this.botStatus === 'calculating') return true; if (!cfg.repeats && this.input.includes(digit)) return true; if (this.input.length >= cfg.length) return true; return false; }
   abandon() { this.stopTimer(); if (this.competitive && !this.competitive.finished) { this.competitive = { ...this.competitive, finished: true, result: { outcome: 'draw', reason: 'abandoned', at: Date.now() } as never }; this.botController?.abort(); this.screen = 'result'; this.saveFinishedResult(); } else if (this.game && !this.game.finished) { this.game = abandonIndividual(this.game, Math.max(this.game.lastTimestamp, Date.now())).state; this.screen = 'result'; this.saveFinishedResult(); } }

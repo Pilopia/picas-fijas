@@ -182,10 +182,48 @@ button, .key-btn, .tactile-keypad, .mode-card, .level-row, .tab-btn, .start-cta-
   box-shadow: none !important;
 }
 
-/* Match Status Chips: Clean single line */
+/* Match Status Chips: Clean single line, NEVER wrap timer */
 .match-chips-bar.game-meta {
   padding: 4px 10px;
   gap: 8px;
+}
+@media (max-width: 600px) {
+  .ayudas-label {
+    display: none !important;
+  }
+  .match-chips-bar .flex-wrap {
+    flex-wrap: nowrap !important;
+  }
+}
+.timer-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-direction: row !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+  height: 26px !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+  padding: 0 10px !important;
+}
+.timer-chip img {
+  display: inline-block !important;
+  width: 14px !important;
+  height: 14px !important;
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+  vertical-align: middle !important;
+}
+.turn-badge, .length-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  height: 26px !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+  padding: 0 10px !important;
 }
 .ayudas-wrap {
   margin-left: auto;
@@ -200,7 +238,7 @@ button, .key-btn, .tactile-keypad, .mode-card, .level-row, .tab-btn, .start-cta-
 /* Sleek Deduction Pill Bar */
 .deduce-bar {
   margin: 4px 0 6px 0;
-  padding: 2px 6px;
+  padding: 3px 8px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -208,13 +246,100 @@ button, .key-btn, .tactile-keypad, .mode-card, .level-row, .tab-btn, .start-cta-
 .deduce-label {
   font-size: 11px;
   font-weight: 800;
+  opacity: 0.85;
+  display: inline-flex;
+  align-items: center;
+}
+.deduce-hint {
+  font-size: 9px;
+  font-weight: 600;
   opacity: 0.7;
+  margin-left: 3px;
+}
+@media (max-width: 480px) {
+  .deduce-hint {
+    display: none;
+  }
 }
 .deduce-pill {
   width: 26px;
   height: 26px;
   min-height: 26px;
   font-size: 12px;
+  position: relative;
+}
+.deduce-pill.discarded {
+  background: #ffebeb !important;
+  border-color: #ff7868 !important;
+  color: #d44939 !important;
+  text-decoration: line-through !important;
+  opacity: 0.65;
+}
+.dark-theme .deduce-pill.discarded {
+  background: rgba(255, 120, 104, 0.25) !important;
+  border-color: #ff7868 !important;
+  color: #ff988c !important;
+  text-decoration: line-through !important;
+}
+.deduce-pill.confirmed {
+  background: #d4f7e7 !important;
+  border-color: #35c994 !important;
+  color: #0b7c4d !important;
+  font-weight: 900 !important;
+  box-shadow: 0 0 0 1px #35c994 !important;
+}
+.dark-theme .deduce-pill.confirmed {
+  background: rgba(53, 201, 148, 0.35) !important;
+  border-color: #35c994 !important;
+  color: #4feab1 !important;
+}
+
+/* High Contrast for Active Mode & Difficulty Cards in Dark Theme */
+.dark-theme .mode-card.active,
+.dark-theme .level-row.active,
+.dark-theme .custom-row.active {
+  background: #583ea2 !important;
+  border-color: #ffd15c !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 2px rgba(255, 209, 92, 0.6), 0 3px 8px rgba(0, 0, 0, 0.4) !important;
+}
+.dark-theme .mode-card.active strong,
+.dark-theme .level-row.active strong,
+.dark-theme .custom-row.active strong {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+.dark-theme .mode-card.active small,
+.dark-theme .level-row.active small,
+.dark-theme .custom-row.active small {
+  color: #ffe699 !important;
+  opacity: 1 !important;
+  font-weight: 600 !important;
+}
+.dark-theme .mode-card.active .mode-icon {
+  color: #ffd15c !important;
+}
+.dark-theme .mode-card.active .check {
+  color: #ffd15c !important;
+  font-weight: 900 !important;
+}
+.dark-theme .level-row.active .level-dot {
+  background: #ffd15c !important;
+  color: #1a0f35 !important;
+  font-weight: 900 !important;
+}
+
+/* Light Theme Active Cards Text Sharpness */
+.mode-card.active strong,
+.level-row.active strong,
+.custom-row.active strong {
+  color: #1f113a !important;
+}
+.mode-card.active small,
+.level-row.active small,
+.custom-row.active small {
+  color: #4a3473 !important;
+  opacity: 0.9 !important;
 }
 
 /* Strict game-started shell: 100dvh, zero body overflow */
