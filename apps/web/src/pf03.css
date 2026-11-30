@@ -8,16 +8,104 @@
 .tutorial-grid p{margin:0;line-height:1.4;font-size:13px}
 .dark-theme .tutorial-grid article{background:#3D2E5E}
 
+/* Start CTA Card (Above the fold on mobile) */
+.start-cta-card {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffd15c;
+  color: #4a3200;
+  border: 2px solid rgba(229, 176, 50, 0.4);
+  border-radius: 20px;
+  padding: 10px 14px;
+  box-shadow: 0 4px 0 0 #dda317;
+  cursor: pointer;
+  margin: 0 0 12px 0;
+  transition: transform 0.08s, box-shadow 0.08s;
+  text-align: left;
+}
+.start-cta-card:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 0 #dda317;
+}
+.dark-theme .start-cta-card {
+  background: #e5b032;
+  color: #24163e;
+  border-color: #ffd15c;
+  box-shadow: 0 4px 0 0 #b38517;
+}
+.start-cta-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.start-cta-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #7047eb;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 3px 0 0 #431da7;
+  flex-shrink: 0;
+}
+.start-cta-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.start-cta-text strong {
+  font-family: Fredoka, Quicksand, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.start-cta-text small {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.start-cta-arrow {
+  width: 30px;
+  height: 30px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.7);
+  color: #7047eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 900;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
+}
+
 /* Game Panel Layout */
 .game-panel {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 6px 10px;
-  gap: 4px;
+  padding: 4px 8px;
+  gap: 3px;
   background: rgba(255, 255, 255, 0.95);
-  border-radius: 20px;
+  border-radius: 18px;
   box-shadow: 0 10px 30px rgba(112, 71, 235, 0.08);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
 }
 @media (min-width: 760px) {
   .game-panel {
@@ -34,29 +122,38 @@
   align-items: center;
   justify-content: space-between;
   flex-shrink: 0;
-  gap: 8px;
+  gap: 4px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 .game-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
 }
 .brand-dice {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
   background: #7047eb;
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
-  box-shadow: 0 3px 0 0 #431da7;
+  font-size: 14px;
+  box-shadow: 0 2px 0 0 #431da7;
+  flex-shrink: 0;
 }
 .brand-title-wrap {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
 }
 .brand-title-wrap h1,
 .brand-title-wrap h2 {
@@ -65,11 +162,19 @@
   margin: 0;
   line-height: 1.2;
   color: #24163e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 @media (min-width: 760px) {
   .brand-title-wrap h1,
   .brand-title-wrap h2 {
     font-size: 15px;
+  }
+  .brand-dice {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
   }
 }
 .dark-theme .brand-title-wrap h1,
@@ -81,9 +186,10 @@
   color: #946500;
   font-size: 9px;
   font-weight: 900;
-  padding: 2px 6px;
+  padding: 1px 5px;
   border-radius: 99px;
   text-transform: uppercase;
+  flex-shrink: 0;
 }
 .dark-theme .party-chip {
   background: #ffd15c;
@@ -92,23 +198,26 @@
 .game-controls-top {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  flex-shrink: 0;
 }
 .ctrl-btn {
-  height: 30px;
-  padding: 0 10px;
+  height: 28px;
+  padding: 0 8px;
   border-radius: 99px;
   font-size: 11px;
   font-weight: 800;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   cursor: pointer;
   border: 1px solid #ebe3ff;
   background: #ffffff;
   color: #7047eb;
   box-shadow: 0 2px 0 0 #d4c9eb;
   transition: transform 0.08s;
+  flex-shrink: 0;
+  user-select: none;
 }
 .dark-theme .ctrl-btn {
   background: #3d2e5e;
@@ -133,11 +242,19 @@
   align-items: center;
   justify-content: space-between;
   background: #ffffff;
-  border-radius: 14px;
-  padding: 4px 10px;
+  border-radius: 12px;
+  padding: 3px 8px;
   border: 1px solid #e8defa;
-  box-shadow: 0 3px 0 0 #ebe3ff;
+  box-shadow: 0 2px 0 0 #ebe3ff;
   flex-shrink: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+@media (max-width: 480px) {
+  .desktop-only-badge {
+    display: none !important;
+  }
 }
 .dark-theme .match-chips-bar {
   background: #3d2e5e;
@@ -518,7 +635,7 @@
 .history {
   display: flex;
   flex-direction: column;
-  min-height: 100px;
+  min-height: 0;
   flex: 1;
   overflow: hidden;
   gap: 4px;
@@ -526,6 +643,9 @@
   border-radius: 14px;
   padding: 6px 8px;
   border: 1px solid #e8defa;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
 }
 .dark-theme .history {
   background: rgba(61, 46, 94, 0.45);
@@ -679,6 +799,52 @@
   display: grid;
   gap: 4px;
   margin-top: 6px;
+}
+@media (max-width: 759px) {
+  .desktop-notes {
+    display: none !important;
+  }
+}
+.notes-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(33, 23, 51, 0.6);
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+.notes-drawer {
+  width: min(380px, 100%);
+  height: 100%;
+  padding: 16px;
+  background: #fff6e8;
+  color: #30234d;
+  box-shadow: -10px 0 25px rgba(33, 23, 51, 0.25);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+.dark-theme .notes-drawer {
+  background: #30234d;
+  color: #fff6e8;
+}
+.notes-inputs textarea {
+  width: 100%;
+  border: 1px solid #ebe3ff;
+  border-radius: 8px;
+  padding: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  background: #ffffff;
+  color: inherit;
+  box-sizing: border-box;
+}
+.dark-theme .notes-inputs textarea {
+  background: #3d2e5e;
+  border-color: #574480;
+  color: #fff6e8;
 }
 .notes textarea {
   resize: none;

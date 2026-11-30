@@ -36,7 +36,7 @@ export class AppComponent implements OnDestroy {
     void this.refreshLocalProgress();
   }
   ngOnDestroy() { this.stopTimer(); this.botController?.abort(); if (this.botTimeout) clearTimeout(this.botTimeout); this.onlineClient?.close(); }
-  @HostListener('window:keydown', ['$event']) handleKeyboard(event: KeyboardEvent) { if (this.historyOpen && event.key === 'Escape') { event.preventDefault(); this.historyOpen = false; return; } if (this.screen !== 'game' || (event.target as HTMLElement | null)?.matches('textarea, input')) return; if (/^\d$/.test(event.key)) { event.preventDefault(); this.addDigit(event.key); } if (event.key === 'Backspace') { event.preventDefault(); this.eraseDigit(); } if (event.key === 'Enter') { event.preventDefault(); this.confirmGuess(); } }
+  @HostListener('window:keydown', ['$event']) handleKeyboard(event: KeyboardEvent) { if ((this.historyOpen || this.notesOpen) && event.key === 'Escape') { event.preventDefault(); this.historyOpen = false; this.notesOpen = false; return; } if (this.screen !== 'game' || (event.target as HTMLElement | null)?.matches('textarea, input')) return; if (/^\d$/.test(event.key)) { event.preventDefault(); this.addDigit(event.key); } if (event.key === 'Backspace') { event.preventDefault(); this.eraseDigit(); } if (event.key === 'Enter') { event.preventDefault(); this.confirmGuess(); } }
   setTheme(theme: 'light'|'dark') { this.theme=theme; this.preferences = { ...this.preferences, theme }; this.persist(); void savePreferences(this.preferences).then((value) => this.preferences = value).catch(() => {}); }
   openStats() { this.screen = 'stats'; void this.refreshLocalProgress(); }
   openSettings() { this.screen = 'settings'; }

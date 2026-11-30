@@ -17,9 +17,13 @@
   height: 100dvh;
   max-height: 100dvh;
   overflow: hidden;
-  padding: max(4px, env(safe-area-inset-top, 0px)) 8px max(6px, env(safe-area-inset-bottom, 0px));
+  overflow-x: hidden;
+  padding: max(4px, env(safe-area-inset-top, 0px)) 6px max(6px, env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
 }
 .app-shell.game-started .hero,
 .app-shell.game-started > .panel:not(.game-panel),
@@ -40,6 +44,7 @@
   min-height: 0;
   max-width: 900px;
   width: 100%;
+  box-sizing: border-box;
 }
 .history-backdrop{position:fixed;inset:0;z-index:60;display:flex;justify-content:flex-end;background:#21173399;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 .history-drawer{width:min(420px,100%);height:100%;padding:20px;background:#fff6e8;color:#30234d;box-shadow:-12px 0 30px #21173344;overflow:hidden}.dark-theme .history-drawer{background:#30234d;color:#fff6e8}.history-drawer .history-scroll{max-height:calc(100% - 70px)}

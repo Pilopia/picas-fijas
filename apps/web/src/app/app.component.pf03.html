@@ -20,6 +20,16 @@
   @if (screen === 'configuration') {
     @if (mode === 'bot-duel' || mode === 'bot-race') {<section class="panel machine-options" aria-labelledby="machine-options-title"><div class="section-heading"><div><p class="eyebrow">CONTRA LA MÁQUINA</p><h2 id="machine-options-title">Configura la partida</h2></div><span class="step">Privado</span></div><label for="machine-difficulty">Dificultad de La máquina</label><select id="machine-difficulty" [value]="machineDifficulty" (change)="machineDifficulty = $any($event.target).value"><option value="easy">Fácil · heurística</option><option value="intermediate">Intermedia · candidatos</option><option value="hard">Difícil · información</option></select>@if (mode === 'bot-duel') {<label for="duel-secret">Tu secreto manual (opcional)</label><input id="duel-secret" inputmode="numeric" maxlength="6" [value]="duelSecret" (input)="setDuelSecret($event)" placeholder="Vacío = generar aleatorio">@if (duelSecretError) {<p class="error-message" role="alert">{{ duelSecretError }}</p>}}</section>}
     <section class="hero" aria-labelledby="welcome-title"><div><p class="eyebrow coral">LISTO PARA JUGAR</p><h2 id="welcome-title">Tu próxima gran<br><span>jugada empieza aquí.</span></h2><p class="intro">Descubre el secreto, lee las pistas y conviértete en leyenda.</p><button class="secondary-button" type="button" (click)="showTutorial()">Cómo jugar</button></div><div class="hero-art" aria-hidden="true"><span>?</span><i>✦</i><b>✦</b></div></section>
+    <button type="button" class="start-cta-card" (click)="startGame()" aria-label="Iniciar partida rápida">
+      <div class="start-cta-content">
+        <div class="start-cta-icon" aria-hidden="true">▶</div>
+        <div class="start-cta-text">
+          <strong>¡Partida Rápida!</strong>
+          <small>{{ modeLabel() }} · {{ level()?.label || 'Medio' }} ({{ activeConfig()?.length || 4 }} dígitos)</small>
+        </div>
+      </div>
+      <span class="start-cta-arrow" aria-hidden="true">→</span>
+    </button>
     <section class="panel" aria-labelledby="mode-title"><div class="section-heading"><div><p class="eyebrow">01 · ELIGE TU RETO</p><h2 id="mode-title">¿Cómo quieres jugar?</h2></div><span class="step">1 de 2</span></div><div class="mode-grid">@for (item of modes; track item.id) {<button type="button" class="mode-card" [class.active]="mode === item.id" (click)="chooseMode(item.id)" [attr.aria-pressed]="mode === item.id"><span class="mode-icon" aria-hidden="true">{{ item.id === 'classic' ? '♟' : item.id.includes('race') ? '⚡' : '⚔' }}</span><span><strong>{{ item.label }}</strong><small>{{ item.description }}</small></span><span class="check" aria-hidden="true">{{ mode === item.id ? '✓' : '' }}</span></button>}</div></section>
     <section class="panel" aria-labelledby="level-title"><div class="section-heading"><div><p class="eyebrow">02 · AJUSTA LA DIFICULTAD</p><h2 id="level-title">Elige un nivel</h2></div><span class="step">{{ selectedLevel === 'custom' ? 'Personalizado' : level()?.label }}</span></div><div class="level-list">@for (item of levels; track item.id) {<button type="button" class="level-row" [class.active]="selectedLevel === item.id" (click)="chooseLevel(item.id)" [attr.aria-pressed]="selectedLevel === item.id"><span class="level-dot" aria-hidden="true">{{ $index + 1 }}</span><span class="level-info"><strong>{{ item.label }}</strong><small>{{ item.length }} dígitos · {{ item.repeats ? 'Con repetición' : 'Sin repetición' }} · {{ item.maxAttempts === null ? 'Sin límite' : item.maxAttempts + ' intentos' }}</small></span></button>}<button type="button" class="custom-row" [class.active]="selectedLevel === 'custom'" (click)="chooseLevel('custom')" [attr.aria-pressed]="selectedLevel === 'custom'"><span aria-hidden="true">⚙</span><span><strong>Personalizado</strong><small>Configura tu propio reto (3–6 dígitos)</small></span></button></div>
       @if (selectedLevel === 'custom') {<fieldset class="custom-level" aria-describedby="custom-level-help custom-level-error"><legend>Configuración personalizada</legend><p id="custom-level-help">Elige longitud, repetición y un límite de intentos o sin límite.</p><label for="custom-length">Longitud (3–6)</label><input id="custom-length" type="number" min="3" max="6" [value]="customLevel.length" (input)="setCustomLength($event)"><label for="custom-repeats"><input id="custom-repeats" type="checkbox" [checked]="customLevel.repeats" (change)="setCustomRepeats($event)"> Permitir repetición</label><label for="custom-has-limit"><input id="custom-has-limit" type="checkbox" [checked]="customLevel.maxAttempts !== null" (change)="setCustomLimit($event)"> Limitar intentos</label>@if (customLevel.maxAttempts !== null) {<label for="custom-attempts">Límite de intentos</label><input id="custom-attempts" type="number" min="1" max="100" [value]="customLevel.maxAttempts" (input)="setCustomAttempts($event)">}@if (customLevelError) {<p id="custom-level-error" role="alert">{{ customLevelError }}</p>}<button type="button" class="secondary-button" (click)="applyCustomLevel()" [disabled]="!isCustomLevelValid()">Aplicar configuración</button></fieldset>}
@@ -33,28 +43,28 @@
       <!-- Game Top Bar with Stitch Party header -->
       <div class="game-top-bar">
         <div class="game-brand">
-          <div class="brand-dice">🎲</div>
+          <div class="brand-dice" aria-hidden="true">🎲</div>
           <div class="brand-title-wrap">
             <h2 id="game-title">{{ isCompetitive() ? (mode === 'bot-race' ? 'Carrera contra La máquina' : 'Duelo contra La máquina') : 'Tu tablero está listo · Encuentra el código' }}</h2>
             <span class="party-chip">Party</span>
           </div>
         </div>
         <div class="game-controls-top">
-          <button type="button" class="ctrl-btn" (click)="playSound('offer')" aria-label="Sonido"><span>🔊</span></button>
-          <button type="button" class="ctrl-btn" (click)="toggleNotes()" aria-label="Notas de Deducción"><img src="assets/icons/notes.svg" alt="" width="18" height="18"><span>Notas</span></button>
-          <button type="button" class="ctrl-btn history-toggle" (click)="toggleHistory()" [attr.aria-expanded]="historyOpen" aria-controls="history-drawer" aria-label="Abrir historial de intentos"><img src="assets/icons/trophy.svg" alt="" width="18" height="18"><span>{{ activeHistory().length }}</span></button>
-          <button type="button" class="ctrl-btn exit-btn" (click)="abandon()" aria-label="Salir"><img src="assets/icons/exit.svg" alt="" width="18" height="18"><span>Salir</span></button>
+          <button type="button" class="ctrl-btn sound-btn" (click)="playSound('offer')" aria-label="Sonido"><span>🔊</span></button>
+          <button type="button" class="ctrl-btn notes-toggle-btn" (click)="toggleNotes()" [attr.aria-expanded]="notesOpen" aria-controls="notes-drawer" aria-label="Notas de Deducción"><img src="assets/icons/notes.svg" alt="" width="16" height="16"><span>Notas</span></button>
+          <button type="button" class="ctrl-btn history-toggle" (click)="toggleHistory()" [attr.aria-expanded]="historyOpen" aria-controls="history-drawer" aria-label="Abrir historial de intentos"><img src="assets/icons/trophy.svg" alt="" width="16" height="16"><span>{{ activeHistory().length }}</span></button>
+          <button type="button" class="ctrl-btn exit-btn" (click)="abandon()" aria-label="Salir"><img src="assets/icons/exit.svg" alt="" width="14" height="14"><span>Salir</span></button>
         </div>
       </div>
 
       <!-- Match status chips bar -->
       <div class="match-chips-bar">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
           <span class="turn-badge">Turno {{ activeHistory().length + 1 }}</span>
-          <span class="timer-chip" aria-live="polite" aria-label="Tiempo de partida"><img src="assets/icons/clock.svg" alt="" width="16" height="16"> {{ formatElapsed(elapsed) }}</span>
+          <span class="timer-chip" aria-live="polite" aria-label="Tiempo de partida"><img src="assets/icons/clock.svg" alt="" width="15" height="15"> {{ formatElapsed(elapsed) }}</span>
         </div>
         <span class="length-chip">🔒 {{ activeConfig()?.length }} Dígitos</span>
-        <span class="offline-badge">Disponible sin conexión</span>
+        <span class="offline-badge desktop-only-badge">Disponible sin conexión</span>
       </div>
 
       <!-- Combatant strip for bot duel/race -->
@@ -81,7 +91,7 @@
         @if (!isCompetitive()) {
           <div class="flex items-center gap-2">
             <span>Ayudas: <b>{{ helpsUsed }}/3</b></span>
-            <button type="button" class="secondary-button" style="padding:2px 8px;font-size:11px;" (click)="requestHelp()">Pedir ayuda ({{ 3 - helpsUsed }})</button>
+            <button type="button" class="secondary-button help-btn" style="padding:2px 8px;font-size:11px;" (click)="requestHelp()">Pedir ayuda ({{ 3 - helpsUsed }})</button>
           </div>
         }
       </div>
@@ -107,7 +117,7 @@
               }
             </div>
           </div>
-          <p id="input-help" class="hint" style="font-size:11px;margin:1px 0;">Teclado: escribe {{ activeConfig()?.length }} dígitos y pulsa Enter.</p>
+          <p id="input-help" class="hint input-help-text" style="font-size:11px;margin:1px 0;">Teclado: escribe {{ activeConfig()?.length }} dígitos y pulsa Enter.</p>
           <p id="input-error" class="error-message" role="alert" [hidden]="!inputError">{{ inputError }}</p>
 
           <!-- Quick Deduction Scratchpad Bar (0-9 pills) -->
@@ -138,8 +148,8 @@
             </div>
           </div>
 
-          <!-- Freeform Notes -->
-          <div class="notes" style="padding: 4px; border: 1px dashed rgba(112,71,235,0.3); border-radius: 8px;">
+          <!-- Freeform Notes for desktop (visible on large screen, hidden on mobile) -->
+          <div class="notes desktop-notes" id="notes-panel">
             <div class="flex items-center justify-between" style="font-size:10px;font-weight:800;">
               <label for="digit-notes">Notas dígitos</label>
               <label for="position-notes">Notas posiciones</label>
@@ -150,18 +160,21 @@
             </div>
           </div>
 
-          <button type="button" class="link-button" (click)="abandon()">Abandonar partida</button>
-          @if (!isCompetitive()) {
-            <button type="button" class="secondary-button legacy-action" style="font-size:10px;padding:2px 6px;margin:2px auto;display:block;opacity:0.6;" (click)="addDigit('0'); confirmGuess()">Registrar intento local</button>
-          }
+          <div class="desktop-actions flex justify-between items-center" style="margin-top: 2px;">
+            <button type="button" class="link-button" (click)="abandon()">Abandonar partida</button>
+            @if (!isCompetitive()) {
+              <button type="button" class="secondary-button legacy-action" style="font-size:10px;padding:2px 6px;opacity:0.6;" (click)="addDigit('0'); confirmGuess()">Registrar intento local</button>
+            }
+          </div>
         </div>
 
-        <!-- Scrollable History List -->
+        <!-- Scrollable History List: ALWAYS VISIBLE ON MOBILE AND DESKTOP -->
         <aside class="history" aria-label="Historial de intentos">
           <div class="history-header-stitch">
-            <div>
-              <h3 style="font-size:13px;font-weight:900;margin:0;">Historial <span>({{ activeHistory().length }})</span></h3>
-              <p class="recent-result" style="font-size:11px;margin:0;opacity:0.7;">{{ isCompetitive() && mode === 'bot-race' ? 'Intentos rivales ocultos hasta el resultado.' : 'Recientes arriba' }}</p>
+            <div class="flex items-center gap-1.5">
+              <span style="font-size:13px;">📜</span>
+              <h3 style="font-size:12px;font-weight:900;margin:0;">Historial <span>({{ activeHistory().length }})</span></h3>
+              <p class="recent-result text-muted" style="font-size:10px;margin:0;opacity:0.7;">{{ isCompetitive() && mode === 'bot-race' ? 'Intentos rivales ocultos hasta el resultado.' : '(Recientes arriba)' }}</p>
             </div>
             <div class="flex items-center gap-1.5">
               <span class="fija-chip" style="font-size:10px;">🎯 Fija</span>
@@ -169,6 +182,11 @@
             </div>
           </div>
           <div class="history-scroll">
+            @if (activeHistory().length === 0) {
+              <div class="empty-history text-center text-xs text-textMuted py-4" style="opacity: 0.6; padding: 14px 6px;">
+                <span>Tus intentos y pistas aparecerán aquí.</span>
+              </div>
+            }
             @for (entry of activeHistory().slice().reverse(); track entry.at; let idx = $index) {
               <div class="history-row history-card-stitch">
                 <div class="flex items-center gap-2">
@@ -188,6 +206,26 @@
           </div>
         </aside>
       </div>
+
+      <!-- Notes Drawer (Accessible on mobile via Notes button) -->
+      @if (notesOpen) {
+        <div class="notes-backdrop" (click)="toggleNotes()">
+          <section id="notes-drawer" class="notes-drawer" role="dialog" aria-modal="true" aria-labelledby="notes-drawer-title" (click)="$event.stopPropagation()">
+            <div class="section-heading">
+              <h3 id="notes-drawer-title">Bloc de notas · Deducción</h3>
+              <button type="button" class="secondary-button" (click)="toggleNotes()" aria-label="Cerrar notas">Cerrar</button>
+            </div>
+            <p class="hint" style="font-size:12px;margin:4px 0 8px;">Anota tus hipótesis y descartes para este juego.</p>
+            <div class="notes-inputs flex flex-col gap-2">
+              <label for="digit-notes-mobile" style="font-size:11px;font-weight:800;">Notas dígitos</label>
+              <textarea id="digit-notes-mobile" rows="2" [value]="notes.digits" (input)="updateNote('digits', $event)" placeholder="Descartes..."></textarea>
+              <label for="position-notes-mobile" style="font-size:11px;font-weight:800;">Notas posiciones</label>
+              <textarea id="position-notes-mobile" rows="2" [value]="notes.positions" (input)="updateNote('positions', $event)" placeholder="Posiciones..."></textarea>
+            </div>
+          </section>
+        </div>
+      }
+
       @if (historyOpen) {
         <div class="history-backdrop" (click)="toggleHistory()">
           <section id="history-drawer" class="history-drawer" role="dialog" aria-modal="true" aria-labelledby="history-drawer-title" (click)="$event.stopPropagation()">
