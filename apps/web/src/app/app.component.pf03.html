@@ -183,7 +183,10 @@
 
           <!-- Quick Deduction Scratchpad Bar (0-9 pills) -->
           <div class="deduce-bar" id="notes-bar" title="Bloc de deducción rápida">
-            <span class="deduce-label" title="Toca un número para descartarlo (tachar) o fijarlo (confirmar)">Descartes <span class="deduce-hint">(toca: tachar / fijar)</span>:</span>
+            <div class="deduce-header">
+              <span class="deduce-label">Descartes</span>
+              <span class="deduce-hint">Toca: tachar · fijar</span>
+            </div>
             <div class="deduce-pills-grid">
               @for (digit of ['0','1','2','3','4','5','6','7','8','9']; track digit) {
                 <button type="button" class="deduce-pill" [class.neutral]="!deduceStates[digit] || deduceStates[digit] === 'neutral'" [class.discarded]="deduceStates[digit] === 'discarded'" [class.confirmed]="deduceStates[digit] === 'confirmed'" (click)="toggleDeduce(digit)" [attr.aria-label]="deduceLabel(digit)" [attr.aria-pressed]="deduceStates[digit] !== 'neutral'">{{ digit }}</button>
