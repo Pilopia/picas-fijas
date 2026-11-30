@@ -1,4 +1,32 @@
 /* visual-overrides.css */
+/* Prevent iOS Safari double-tap zoom on keypad and interactive buttons */
+html, body {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button, .key-btn, .tactile-keypad, .mode-card, .level-row, .tab-btn, .start-cta-card {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tactile-keypad {
+  touch-action: none; /* Disables any gesture or pinch/double-tap inside the keypad */
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .selection-state{margin-left:auto;font-size:11px;font-weight:800;color:#7047eb}
 .offline-badge{font-size:11px;font-weight:800;color:#16875e;background:#c8f4e3;padding:4px 10px;border-radius:99px}
 .custom-level{display:grid;gap:8px;margin-top:16px;padding:16px;border:1px solid #7047eb66;border-radius:16px}
@@ -11,6 +39,183 @@
 .online-catalog button{border:1px solid #7047eb66;border-radius:999px;padding:8px 10px;background:transparent;color:inherit;cursor:pointer}
 .online-catalog button.selected{background:#7047eb;color:#fff}
 .online-screen-id{font-size:12px;opacity:.7}
+
+/* Unified Setup Card (Zero-scroll, clean 2 columns on desktop, compact on mobile) */
+.unified-setup-card {
+  max-width: 900px !important;
+  margin: 10px auto !important;
+  padding: 14px 18px !important;
+  box-sizing: border-box;
+}
+.setup-heading-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.setup-heading-bar h2 {
+  font-size: 20px;
+  margin: 2px 0 0 0;
+}
+.compact-guide-btn {
+  padding: 5px 12px;
+  font-size: 12px;
+  border-radius: 99px;
+}
+.setup-grid-columns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 760px) {
+  .setup-grid-columns {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+}
+.setup-col .section-heading {
+  margin-bottom: 8px;
+}
+.setup-col .section-heading h3 {
+  font-size: 15px;
+  margin: 0;
+}
+.setup-col .mode-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.setup-col .level-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+@media (min-width: 760px) {
+  .setup-col .level-list {
+    grid-template-columns: 1fr 1fr;
+  }
+  .setup-col .custom-row {
+    grid-column: 1 / -1;
+  }
+}
+.setup-col .mode-card {
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 14px;
+}
+.setup-col .level-row {
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 12px;
+}
+.setup-col .custom-row {
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 12px;
+}
+.setup-cta-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+  margin-bottom: 18px;
+}
+.unified-start-cta {
+  width: 100% !important;
+  max-width: 440px !important;
+  margin: 0 auto !important;
+  padding: 10px 16px !important;
+  font-size: 15px !important;
+  border-radius: 16px !important;
+  box-sizing: border-box;
+}
+
+/* Keypad Grid and Buttons Alignment */
+.tactile-keypad .keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+.tactile-keypad .key-btn {
+  height: 48px !important;
+  min-height: 48px !important;
+  border-radius: 12px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  font-family: inherit;
+  font-size: 18px !important;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+@media (min-height: 750px) {
+  .tactile-keypad .key-btn {
+    height: 52px !important;
+    min-height: 52px !important;
+    font-size: 20px !important;
+  }
+}
+.tactile-keypad .key-btn.key-borrar {
+  background: #ff7868 !important;
+  border: 1px solid #ff7868 !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 0 0 #d44939 !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+}
+.tactile-keypad .key-btn.key-confirmar {
+  background: #35c994 !important;
+  border: 1px solid #35c994 !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 0 0 #1fa372 !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  width: auto !important;
+  padding: 0 !important;
+}
+.tactile-keypad .key-btn:active:not(:disabled) {
+  transform: translateY(2px) !important;
+  box-shadow: none !important;
+}
+
+/* Match Status Chips: Clean single line */
+.match-chips-bar.game-meta {
+  padding: 4px 10px;
+  gap: 8px;
+}
+.ayudas-wrap {
+  margin-left: auto;
+  font-size: 11px;
+}
+.ayudas-wrap .help-btn {
+  padding: 2px 8px;
+  font-size: 11px;
+  border-radius: 8px;
+}
+
+/* Sleek Deduction Pill Bar */
+.deduce-bar {
+  margin: 4px 0 6px 0;
+  padding: 2px 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.deduce-label {
+  font-size: 11px;
+  font-weight: 800;
+  opacity: 0.7;
+}
+.deduce-pill {
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
+  font-size: 12px;
+}
 
 /* Strict game-started shell: 100dvh, zero body overflow */
 .app-shell.game-started {

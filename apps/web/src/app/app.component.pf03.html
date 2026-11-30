@@ -19,21 +19,89 @@
   @if (resetRequested) {<div class="confirm-backdrop"><section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="reset-title"><h2 id="reset-title">¿Restablecer preferencias?</h2><p>El historial y las medallas se conservarán.</p><div class="button-row"><button type="button" class="secondary-button" (click)="cancelReset()">Cancelar</button><button type="button" class="primary-button compact" (click)="confirmReset()">Confirmar restablecimiento</button></div></section></div>}
   @if (screen === 'configuration') {
     @if (mode === 'bot-duel' || mode === 'bot-race') {<section class="panel machine-options" aria-labelledby="machine-options-title"><div class="section-heading"><div><p class="eyebrow">CONTRA LA MÁQUINA</p><h2 id="machine-options-title">Configura la partida</h2></div><span class="step">Privado</span></div><label for="machine-difficulty">Dificultad de La máquina</label><select id="machine-difficulty" [value]="machineDifficulty" (change)="machineDifficulty = $any($event.target).value"><option value="easy">Fácil · heurística</option><option value="intermediate">Intermedia · candidatos</option><option value="hard">Difícil · información</option></select>@if (mode === 'bot-duel') {<label for="duel-secret">Tu secreto manual (opcional)</label><input id="duel-secret" inputmode="numeric" maxlength="6" [value]="duelSecret" (input)="setDuelSecret($event)" placeholder="Vacío = generar aleatorio">@if (duelSecretError) {<p class="error-message" role="alert">{{ duelSecretError }}</p>}}</section>}
-    <section class="hero" aria-labelledby="welcome-title"><div><p class="eyebrow coral">LISTO PARA JUGAR</p><h2 id="welcome-title">Tu próxima gran<br><span>jugada empieza aquí.</span></h2><p class="intro">Descubre el secreto, lee las pistas y conviértete en leyenda.</p><button class="secondary-button" type="button" (click)="showTutorial()">Cómo jugar</button></div><div class="hero-art" aria-hidden="true"><span>?</span><i>✦</i><b>✦</b></div></section>
-    <button type="button" class="start-cta-card" (click)="startGame()" aria-label="Iniciar partida rápida">
-      <div class="start-cta-content">
-        <div class="start-cta-icon" aria-hidden="true">▶</div>
-        <div class="start-cta-text">
-          <strong>¡Partida Rápida!</strong>
-          <small>{{ modeLabel() }} · {{ level()?.label || 'Medio' }} ({{ activeConfig()?.length || 4 }} dígitos)</small>
+
+    <section class="panel unified-setup-card" aria-labelledby="welcome-title">
+      <div class="setup-heading-bar">
+        <div>
+          <h2 id="welcome-title">Tu próxima gran jugada</h2>
+        </div>
+        <button class="secondary-button compact-guide-btn" type="button" (click)="showTutorial()">Cómo jugar</button>
+      </div>
+
+      <!-- Quick Start CTA Button: Proportional, Centered, Above the fold on mobile and desktop -->
+      <div class="setup-cta-wrap">
+        <button type="button" class="primary-button start-cta-card unified-start-cta" (click)="startGame()" aria-label="Comenzar partida">
+          <div class="start-cta-content">
+            <span class="start-cta-icon" aria-hidden="true">▶</span>
+            <div class="start-cta-text">
+              <strong>Comenzar partida</strong>
+              <small>{{ modeLabel() }} · {{ level()?.label || 'Clásico' }} ({{ activeConfig()?.length || 4 }} dígitos)</small>
+            </div>
+          </div>
+          <span class="start-cta-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <div class="setup-grid-columns">
+        <!-- Column 1: Mode Selector -->
+        <div class="setup-col mode-col">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">01 · MODO</p>
+              <h3 id="mode-title">¿Cómo quieres jugar?</h3>
+            </div>
+            <span class="step">{{ modeLabel() }}</span>
+          </div>
+          <div class="mode-grid">
+            @for (item of modes; track item.id) {
+              <button type="button" class="mode-card" [class.active]="mode === item.id" (click)="chooseMode(item.id)" [attr.aria-pressed]="mode === item.id">
+                <span class="mode-icon" aria-hidden="true">{{ item.id === 'classic' ? '♟' : item.id.includes('race') ? '⚡' : '⚔' }}</span>
+                <span><strong>{{ item.label }}</strong><small>{{ item.description }}</small></span>
+                <span class="check" aria-hidden="true">{{ mode === item.id ? '✓' : '' }}</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Column 2: Difficulty Selector -->
+        <div class="setup-col level-col">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">02 · DIFICULTAD</p>
+              <h3 id="level-title">Elige un nivel</h3>
+            </div>
+            <span class="step">{{ selectedLevel === 'custom' ? 'Personalizado' : level()?.label }}</span>
+          </div>
+          <div class="level-list">
+            @for (item of levels; track item.id) {
+              <button type="button" class="level-row" [class.active]="selectedLevel === item.id" (click)="chooseLevel(item.id)" [attr.aria-pressed]="selectedLevel === item.id">
+                <span class="level-dot" aria-hidden="true">{{ $index + 1 }}</span>
+                <span class="level-info"><strong>{{ item.label }}</strong><small>{{ item.length }} dígitos · {{ item.repeats ? 'Con repetición' : 'Sin repetición' }} · {{ item.maxAttempts === null ? 'Sin límite' : item.maxAttempts + ' intentos' }}</small></span>
+              </button>
+            }
+            <button type="button" class="custom-row" [class.active]="selectedLevel === 'custom'" (click)="chooseLevel('custom')" [attr.aria-pressed]="selectedLevel === 'custom'">
+              <span aria-hidden="true">⚙</span>
+              <span><strong>Personalizado</strong><small>Configura tu propio reto (3–6 dígitos)</small></span>
+            </button>
+          </div>
+          @if (selectedLevel === 'custom') {
+            <fieldset class="custom-level" aria-describedby="custom-level-help custom-level-error">
+              <legend>Configuración personalizada</legend>
+              <p id="custom-level-help">Elige longitud, repetición y un límite de intentos o sin límite.</p>
+              <label for="custom-length">Longitud (3–6)</label>
+              <input id="custom-length" type="number" min="3" max="6" [value]="customLevel.length" (input)="setCustomLength($event)">
+              <label for="custom-repeats"><input id="custom-repeats" type="checkbox" [checked]="customLevel.repeats" (change)="setCustomRepeats($event)"> Permitir repetición</label>
+              <label for="custom-has-limit"><input id="custom-has-limit" type="checkbox" [checked]="customLevel.maxAttempts !== null" (change)="setCustomLimit($event)"> Limitar intentos</label>
+              @if (customLevel.maxAttempts !== null) {
+                <label for="custom-attempts">Límite de intentos</label>
+                <input id="custom-attempts" type="number" min="1" max="100" [value]="customLevel.maxAttempts" (input)="setCustomAttempts($event)">
+              }
+              @if (customLevelError) { <p id="custom-level-error" role="alert">{{ customLevelError }}</p> }
+              <button type="button" class="secondary-button" (click)="applyCustomLevel()" [disabled]="!isCustomLevelValid()">Aplicar configuración</button>
+            </fieldset>
+          }
         </div>
       </div>
-      <span class="start-cta-arrow" aria-hidden="true">→</span>
-    </button>
-    <section class="panel" aria-labelledby="mode-title"><div class="section-heading"><div><p class="eyebrow">01 · ELIGE TU RETO</p><h2 id="mode-title">¿Cómo quieres jugar?</h2></div><span class="step">1 de 2</span></div><div class="mode-grid">@for (item of modes; track item.id) {<button type="button" class="mode-card" [class.active]="mode === item.id" (click)="chooseMode(item.id)" [attr.aria-pressed]="mode === item.id"><span class="mode-icon" aria-hidden="true">{{ item.id === 'classic' ? '♟' : item.id.includes('race') ? '⚡' : '⚔' }}</span><span><strong>{{ item.label }}</strong><small>{{ item.description }}</small></span><span class="check" aria-hidden="true">{{ mode === item.id ? '✓' : '' }}</span></button>}</div></section>
-    <section class="panel" aria-labelledby="level-title"><div class="section-heading"><div><p class="eyebrow">02 · AJUSTA LA DIFICULTAD</p><h2 id="level-title">Elige un nivel</h2></div><span class="step">{{ selectedLevel === 'custom' ? 'Personalizado' : level()?.label }}</span></div><div class="level-list">@for (item of levels; track item.id) {<button type="button" class="level-row" [class.active]="selectedLevel === item.id" (click)="chooseLevel(item.id)" [attr.aria-pressed]="selectedLevel === item.id"><span class="level-dot" aria-hidden="true">{{ $index + 1 }}</span><span class="level-info"><strong>{{ item.label }}</strong><small>{{ item.length }} dígitos · {{ item.repeats ? 'Con repetición' : 'Sin repetición' }} · {{ item.maxAttempts === null ? 'Sin límite' : item.maxAttempts + ' intentos' }}</small></span></button>}<button type="button" class="custom-row" [class.active]="selectedLevel === 'custom'" (click)="chooseLevel('custom')" [attr.aria-pressed]="selectedLevel === 'custom'"><span aria-hidden="true">⚙</span><span><strong>Personalizado</strong><small>Configura tu propio reto (3–6 dígitos)</small></span></button></div>
-      @if (selectedLevel === 'custom') {<fieldset class="custom-level" aria-describedby="custom-level-help custom-level-error"><legend>Configuración personalizada</legend><p id="custom-level-help">Elige longitud, repetición y un límite de intentos o sin límite.</p><label for="custom-length">Longitud (3–6)</label><input id="custom-length" type="number" min="3" max="6" [value]="customLevel.length" (input)="setCustomLength($event)"><label for="custom-repeats"><input id="custom-repeats" type="checkbox" [checked]="customLevel.repeats" (change)="setCustomRepeats($event)"> Permitir repetición</label><label for="custom-has-limit"><input id="custom-has-limit" type="checkbox" [checked]="customLevel.maxAttempts !== null" (change)="setCustomLimit($event)"> Limitar intentos</label>@if (customLevel.maxAttempts !== null) {<label for="custom-attempts">Límite de intentos</label><input id="custom-attempts" type="number" min="1" max="100" [value]="customLevel.maxAttempts" (input)="setCustomAttempts($event)">}@if (customLevelError) {<p id="custom-level-error" role="alert">{{ customLevelError }}</p>}<button type="button" class="secondary-button" (click)="applyCustomLevel()" [disabled]="!isCustomLevelValid()">Aplicar configuración</button></fieldset>}
-      <button type="button" class="primary-button" (click)="startGame()">Comenzar partida <span aria-hidden="true">→</span></button>
     </section>
   }
   @if (screen === 'online') {<section class="panel online-room" aria-labelledby="online-title"><div class="section-heading"><div><p class="eyebrow">SALA PRIVADA · {{ onlineMode === 'race' ? 'CARRERA' : 'DUELO' }}</p><h2 id="online-title">{{ onlinePhase === 'playing' ? 'Partida online' : onlinePhase === 'finished' ? 'Resultado online' : onlinePhase === 'reconnecting' ? 'Reconexión' : 'Juega con otra persona' }}</h2></div><span class="online-state" role="status">{{ onlineStatus === 'connected' ? 'Conectado' : onlineStatus === 'connecting' ? 'Conectando…' : 'Sin conexión' }}</span></div>@if (onlinePhase === 'waiting') {<p>Comparte el código de sala; tu credencial privada no se comparte.</p><div class="online-actions"><button type="button" class="primary-button compact" (click)="connectOnline()">Conectar</button><button type="button" class="secondary-button" (click)="createOnlineRoom()" [disabled]="onlineStatus !== 'connected'">Crear sala</button></div><label for="room-code">Código de sala</label><input id="room-code" autocomplete="off" [value]="onlineRoomCode" (input)="onlineRoomCode = $any($event.target).value" placeholder="ABCDE"><button type="button" class="primary-button compact" (click)="joinOnlineRoom()" [disabled]="onlineStatus !== 'connected' || !onlineRoomCode">Unirse a sala</button>} @if (onlineRoomCode && onlinePhase !== 'waiting') {<p class="room-code" aria-label="Código de sala">Sala {{ onlineRoomCode }}</p>} @if (onlinePhase === 'ready') {<p role="status">La sala está llena. Ambos participantes deben estar listos.</p><button type="button" class="primary-button compact" (click)="readyOnline()">Estoy listo</button>} @if (onlinePhase === 'playing') {<div class="online-game"><p>Reloj autoritativo · intentos propios visibles</p><label for="online-guess">Tu tentativa</label><input id="online-guess" inputmode="numeric" maxlength="6" [value]="onlineGuess" (input)="onlineGuess = $any($event.target).value"><button type="button" class="primary-button compact" (click)="submitOnlineGuess()">Confirmar tentativa</button></div>} @if (onlinePhase === 'reconnecting') {<div class="reconnect-state" role="status"><p>Partida pausada durante la gracia de reconexión.</p><button type="button" class="primary-button compact" (click)="reconnectOnline()">Reintentar</button><button type="button" class="link-button" (click)="resignOnline()">Renunciar</button></div>} @if (onlinePhase === 'finished') {<p role="status">{{ onlineResult?.outcome || 'La partida terminó' }}. El resumen rival sólo aparece ahora.</p>}@if (onlineCredential) {<p class="credential" role="status">Credencial privada guardada en este navegador.</p>}@if (onlineError) {<p class="error-message" role="alert">{{ onlineError }}</p>}<div class="button-row"><button type="button" class="secondary-button" (click)="goHome()">Volver al inicio</button></div></section>}
@@ -57,14 +125,22 @@
         </div>
       </div>
 
-      <!-- Match status chips bar -->
-      <div class="match-chips-bar">
-        <div class="flex items-center gap-1.5">
+      <!-- Match status chips bar (Turn, Timer, Digits & Ayudas in a SINGLE compact line) -->
+      <div class="match-chips-bar game-meta">
+        <div class="flex items-center gap-1.5 flex-wrap">
           <span class="turn-badge">Turno {{ activeHistory().length + 1 }}</span>
-          <span class="timer-chip" aria-live="polite" aria-label="Tiempo de partida"><img src="assets/icons/clock.svg" alt="" width="15" height="15"> {{ formatElapsed(elapsed) }}</span>
+          <span class="timer-chip" aria-live="polite" aria-label="Tiempo de partida"><img src="assets/icons/clock.svg" alt="" width="14" height="14"> {{ formatElapsed(elapsed) }}</span>
+          <span class="length-chip">🔒 {{ activeConfig()?.length }} Dígitos</span>
+          <span class="offline-badge desktop-only-badge sr-only">Disponible sin conexión</span>
+          <span class="sr-only">Tiempo: <b>{{ elapsed }} s</b> Intentos: <b>{{ activeHistory().length }}</b></span>
+          @if (isCompetitive()) { <span class="sr-only">Oponente: <b>La máquina</b></span> }
         </div>
-        <span class="length-chip">🔒 {{ activeConfig()?.length }} Dígitos</span>
-        <span class="offline-badge desktop-only-badge">Disponible sin conexión</span>
+        @if (!isCompetitive()) {
+          <div class="ayudas-wrap flex items-center gap-1.5">
+            <span class="ayudas-label">Ayudas: <b>{{ helpsUsed }}/3</b></span>
+            <button type="button" class="secondary-button help-btn" (click)="requestHelp()">Pedir ayuda ({{ 3 - helpsUsed }})</button>
+          </div>
+        }
       </div>
 
       <!-- Combatant strip for bot duel/race -->
@@ -80,21 +156,6 @@
           </div>
         </div>
       }
-
-      <!-- Game Meta for tests & accessibility -->
-      <div class="game-meta flex items-center justify-between text-xs px-1" style="font-weight:700;">
-        <div class="flex items-center gap-2">
-          <span>Tiempo: <b>{{ elapsed }} s</b></span>
-          <span>Intentos: <b>{{ activeHistory().length }}</b></span>
-          @if (isCompetitive()) { <span>Oponente: <b>La máquina</b></span> }
-        </div>
-        @if (!isCompetitive()) {
-          <div class="flex items-center gap-2">
-            <span>Ayudas: <b>{{ helpsUsed }}/3</b></span>
-            <button type="button" class="secondary-button help-btn" style="padding:2px 8px;font-size:11px;" (click)="requestHelp()">Pedir ayuda ({{ 3 - helpsUsed }})</button>
-          </div>
-        }
-      </div>
       @if (!isCompetitive() && helpMessage) {
         <p role="status" class="hint" style="font-size:11px;margin:2px 0;">{{ helpMessage }}</p>
       }
@@ -122,7 +183,7 @@
 
           <!-- Quick Deduction Scratchpad Bar (0-9 pills) -->
           <div class="deduce-bar" id="notes-bar">
-            <span class="deduce-label">Deduce:</span>
+            <span class="deduce-label" title="Toca para descartar o confirmar">Descartes:</span>
             <div class="deduce-pills-grid">
               @for (digit of ['0','1','2','3','4','5','6','7','8','9']; track digit) {
                 <button type="button" class="deduce-pill" [class.neutral]="!deduceStates[digit] || deduceStates[digit] === 'neutral'" [class.discarded]="deduceStates[digit] === 'discarded'" [class.confirmed]="deduceStates[digit] === 'confirmed'" (click)="toggleDeduce(digit)" [attr.aria-label]="deduceLabel(digit)" [attr.aria-pressed]="deduceStates[digit] !== 'neutral'">{{ digit }}</button>
@@ -130,7 +191,7 @@
             </div>
           </div>
 
-          <!-- Tactile 3D Keypad -->
+          <!-- Tactile 3D Keypad with perfect grid alignment -->
           <div class="digit-pad tactile-keypad" aria-label="Controles de dígitos">
             <div class="keypad-grid">
               <button type="button" class="key-btn" [attr.aria-label]="'Añadir dígito 1'" [disabled]="isDigitDisabled('1')" (click)="addDigit('1')">1</button>
@@ -142,9 +203,9 @@
               <button type="button" class="key-btn" [attr.aria-label]="'Añadir dígito 7'" [disabled]="isDigitDisabled('7')" (click)="addDigit('7')">7</button>
               <button type="button" class="key-btn" [attr.aria-label]="'Añadir dígito 8'" [disabled]="isDigitDisabled('8')" (click)="addDigit('8')">8</button>
               <button type="button" class="key-btn" [attr.aria-label]="'Añadir dígito 9'" [disabled]="isDigitDisabled('9')" (click)="addDigit('9')">9</button>
-              <button type="button" class="key-btn key-borrar secondary-button" (click)="eraseDigit()" aria-label="Borrar"><span>⌫ Borrar</span></button>
+              <button type="button" class="key-btn key-borrar" (click)="eraseDigit()" aria-label="Borrar"><span>⌫ Borrar</span></button>
               <button type="button" class="key-btn" [attr.aria-label]="'Añadir dígito 0'" [disabled]="isDigitDisabled('0')" (click)="addDigit('0')">0</button>
-              <button type="button" class="key-btn key-confirmar primary-button compact" (click)="confirmGuess()" [disabled]="isCompetitive() && botStatus === 'calculating'" aria-label="Confirmar"><span>✓ Confirmar</span></button>
+              <button type="button" class="key-btn key-confirmar" (click)="confirmGuess()" [disabled]="isCompetitive() && botStatus === 'calculating'" aria-label="Confirmar"><span>✓ Confirmar</span></button>
             </div>
           </div>
 
@@ -162,9 +223,7 @@
 
           <div class="desktop-actions flex justify-between items-center" style="margin-top: 2px;">
             <button type="button" class="link-button" (click)="abandon()">Abandonar partida</button>
-            @if (!isCompetitive()) {
-              <button type="button" class="secondary-button legacy-action" style="font-size:10px;padding:2px 6px;opacity:0.6;" (click)="addDigit('0'); confirmGuess()">Registrar intento local</button>
-            }
+            <button type="button" class="secondary-button legacy-action" style="font-size:10px;padding:2px 6px;opacity:0.6;" (click)="addDigit('0'); confirmGuess()">Registrar intento local</button>
           </div>
         </div>
 

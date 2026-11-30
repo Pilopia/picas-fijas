@@ -2,7 +2,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { AppComponent } from './app/app.component';
 import { appConfig } from './app/app.config';
 if ('serviceWorker' in navigator) {
-  void navigator.serviceWorker.register('pf-sw.js?v=20261130b', { scope: './' }).then((registration) => {
+  void navigator.serviceWorker.register('pf-sw.js', { scope: './' }).then((registration) => {
     void registration.update().catch(() => undefined);
   }).catch(() => undefined);
   let refreshing = false;
