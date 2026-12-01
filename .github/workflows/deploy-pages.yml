@@ -1,5 +1,7 @@
 name: Deploy frontend to GitHub Pages
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -20,7 +22,7 @@ jobs:
       - run: npm ci
       - run: npm run test --workspace=@picas-fijas/game-core
       - run: npm run test --workspace=@picas-fijas/web
-      - run: npm run build --workspace=@picas-fijas/web -- --base-href /
+      - run: npm run build --workspace=@picas-fijas/web -- --base-href /picas-fijas/
       - name: Prepare static site
         env:
           WS_URL: ${{ vars.PICAS_WS_URL }}
@@ -35,7 +37,7 @@ jobs:
         with:
           path: apps/web/dist/web/browser
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:
