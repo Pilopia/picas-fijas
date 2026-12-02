@@ -17,3 +17,10 @@ El shell SHALL exponer heading y descripción accesibles sin ejecución de JavaS
 #### Scenario: Rastreo estático
 - **WHEN** un crawler lee el HTML inicial
 - **THEN** puede identificar Picas y Fijas como videojuego y navegar a catálogo y juego sin depender de ejecutar el bundle.
+
+### Requirement: La publicación admite zoom y nombres accesibles coherentes
+La página SHALL permitir el zoom nativo del navegador móvil, mantener contraste WCAG en sus etiquetas y hacer que el nombre accesible del CTA incluya su texto visible.
+
+#### Scenario: Accesibilidad móvil
+- **WHEN** Lighthouse inspecciona la vista inicial del juego
+- **THEN** el viewport no deshabilita el zoom, el CTA expone su texto visible y los rótulos cumplen contraste mínimo de 4.5:1.
