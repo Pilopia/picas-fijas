@@ -7,12 +7,12 @@ Define el shell inicial navegable de Beastie Studio y expone las modalidades y r
 
 ### Requirement: Shell de inicio y modalidades
 
-Al navegar al inicio, la aplicación SHALL mostrar la identidad Beastie Studio y exactamente estas cinco modalidades: individual clásico, duelo máquina, carrera máquina, duelo humano 1v1 y carrera humana 1v1. En viewport móvil las modalidades SHALL presentarse como tarjetas verticales interactivas, legibles y táctiles, cada una con nombre, descripción, iconografía temática y una acción `Jugar`, sin forzar scroll horizontal comprimido. El shell SHALL mantener accesos secundarios visibles para dificultad, tutorial, récords/estadísticas y ajustes.
+Al navegar al inicio, la aplicación SHALL mostrar la identidad Pilopia y exactamente estas cinco modalidades: individual clásico, duelo máquina, carrera máquina, duelo humano 1v1 y carrera humana 1v1. En viewport móvil las modalidades SHALL presentarse como tarjetas verticales interactivas, legibles y táctiles, cada una con nombre, descripción, iconografía temática y una acción `Jugar`, sin forzar scroll horizontal comprimido. El shell SHALL mantener accesos secundarios visibles para dificultad, tutorial, récords/estadísticas y ajustes.
 
 #### Scenario: Inicio muestra el catálogo aprobado
 
 - **WHEN** un usuario abre la ruta de inicio en móvil o escritorio
-- **THEN** ve el shell de Beastie Studio y exactamente cinco opciones de modalidad con esos nombres y sin modalidades adicionales
+- **THEN** ve el shell de Pilopia y exactamente cinco opciones de modalidad con esos nombres y sin modalidades adicionales
 
 #### Scenario: Catálogo móvil táctil
 - **WHEN** un usuario abre el inicio en un viewport menor de 760px
