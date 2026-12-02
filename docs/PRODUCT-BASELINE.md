@@ -1,5 +1,5 @@
 # Picas y Fijas — línea base de producto (25-11-2026)
-Beastie Studio. Juego familiar de deducción, divertido, accesible, sin cuentas, chat, publicidad ni monetización manipulativa. Nombre de trabajo Picas y Fijas; Party es etiqueta visual, no nombre comercial aprobado.
+Pilopia. Juego familiar de deducción, divertido, accesible, sin cuentas, chat, publicidad ni monetización manipulativa. Nombre de trabajo Picas y Fijas; Party es etiqueta visual, no nombre comercial aprobado.
 
 ## Arquitectura vinculante
 Monorepo Angular + TypeScript + Tailwind CSS 4, componentes propios, PWA en GitHub Pages; Node.js + Fastify + TypeScript + WebSockets en Docker en Ubuntu del propietario. Motor puro compartido cliente/servidor. IndexedDB local para preferencias, historial, logros. Backend de instancia única en memoria, sin PostgreSQL, Redis ni servicios de IA. Prohibidos PrimeNG, .NET, FastAPI. HTTPS/WSS, URL de API configurable; no secretos en frontend. Versiones estables compatibles fijadas en lockfile. Sin dependencia de backend para jugar offline tras primera carga. Capacitor sólo evolución futura.
