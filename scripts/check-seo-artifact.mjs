@@ -9,6 +9,8 @@ const one = (pattern, label) => {
   return matches[0][1];
 };
 assert.match(html, /<html\b[^>]*lang="es"/);
+assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/);
+assert.doesNotMatch(html, /user-scalable=no|maximum-scale=/);
 assert.match(one(/<title>(.*?)<\/title>/gis, 'title'), /Picas y Fijas.*Pilopia/);
 assert.doesNotMatch(html, /Beastie Studio/i);
 assert.ok(one(/<meta name="description" content="([^"]+)"/g, 'description').length > 50);
@@ -20,4 +22,7 @@ for (const marker of ['og:title', 'og:description', 'og:url', 'og:image', 'twitt
 }
 assert.equal(JSON.parse(one(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, 'JSON-LD'))['@type'], 'VideoGame');
 assert.match(html, /<noscript>[\s\S]*?<h1[^>]*>Picas y Fijas[\s\S]*?deducción lógica[\s\S]*?pilopia\.com\/juegos\/picas-fijas\//i);
+const startButton = fs.readFileSync('apps/web/src/app/app.component.pf03.html', 'utf8');
+assert.match(startButton, /<button[^>]*class="primary-button start-cta-card unified-start-cta"/);
+assert.doesNotMatch(startButton.match(/<button[^>]*class="primary-button start-cta-card unified-start-cta"[^>]*>/)?.[0] || '', /aria-label=/);
 console.log('SEO artifact valid:', file);

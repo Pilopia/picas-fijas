@@ -64,7 +64,7 @@ body{margin:0;min-width:320px}
 .dark-theme .panel{background:#30234dcc}
 .section-heading{display:flex;justify-content:space-between;align-items:start;margin-bottom:18px}
 .section-heading h2{font-size:22px;margin:4px 0}
-.step{font-size:12px;font-weight:700;color:#7047eb;background:#e9dfff;padding:6px 12px;border-radius:99px}
+.step{font-size:12px;font-weight:700;color:#6b3ddd;background:#e9dfff;padding:6px 12px;border-radius:99px}
 .mode-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 .mode-card,.level-row,.custom-row{border:2px solid transparent;background:#fff8;border-radius:18px;padding:14px;text-align:left;color:inherit;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:86px;transition:.18s}
 .dark-theme .mode-card,.dark-theme .level-row,.dark-theme .custom-row{background:#493271}
