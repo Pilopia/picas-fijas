@@ -1,0 +1,21 @@
+services:
+  api:
+    image: ghcr.io/pilopia/picas-fijas-api:${PICAS_FIJAS_IMAGE_TAG:?PICAS_FIJAS_IMAGE_TAG must be set}
+    restart: unless-stopped
+    ports:
+      - "${PICAS_FIJAS_BIND_ADDRESS:-0.0.0.0}:8099:3000"
+    environment:
+      PORT: "3000"
+      ALLOWED_ORIGINS: "${PICAS_FIJAS_ALLOWED_ORIGINS:?PICAS_FIJAS_ALLOWED_ORIGINS must be set}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,mode=1777
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
