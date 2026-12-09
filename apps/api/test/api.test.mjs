@@ -177,8 +177,18 @@ test('proceso API real coordina dos WebSockets, privacidad, duplicados, reconexi
   await waitForHealth();
   const first = new WebSocket(`ws://127.0.0.1:${port}`); const second = new WebSocket(`ws://127.0.0.1:${port}`);
   const waitOpen = (socket) => new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }); });
-  const nextMessage = (socket) => new Promise((resolve, reject) => { const timer = setTimeout(() => reject(new Error('WebSocket response timeout')), 2000); socket.addEventListener('message', (event) => { clearTimeout(timer); resolve(JSON.parse(event.data)); }, { once: true }); socket.addEventListener('error', reject, { once: true }); });
-  const command = async (socket, type, payload, commandId, idempotencyKey = commandId, matches = () => true) => { socket.send(JSON.stringify({ protocolVersion: 'v1', commandId, idempotencyKey, type, payload })); let response; do response = await nextMessage(socket); while (!matches(response)); return response; };
+  const nextMessage = (socket, matches = () => true) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => finish(new Error('WebSocket response timeout')), 5000);
+    const finish = (error, value) => { clearTimeout(timer); socket.removeEventListener('message', onMessage); socket.removeEventListener('error', onError); if (error) reject(error); else resolve(value); };
+    const onError = (error) => finish(error);
+    const onMessage = (event) => { const message = JSON.parse(event.data); if (matches(message)) finish(undefined, message); };
+    socket.addEventListener('message', onMessage); socket.addEventListener('error', onError, { once: true });
+  });
+  const command = async (socket, type, payload, commandId, idempotencyKey = commandId, matches = () => true) => {
+    const response = nextMessage(socket, matches);
+    socket.send(JSON.stringify({ protocolVersion: 'v1', commandId, idempotencyKey, type, payload }));
+    return response;
+  };
   await Promise.all([waitOpen(first), waitOpen(second)]);
   const created = await command(first, 'create', { mode: 'race' }, 'create'); assert.equal(created.accepted, true); assert.ok(created.credential); assert.match(created.roomCode, /^[A-HJ-NP-Z2-9]{5}$/);
   const peerJoinUpdate = nextMessage(first); const joined = await command(second, 'join', { roomCode: created.roomCode }, 'join'); const observedJoin = await peerJoinUpdate; assert.equal(joined.accepted, true); assert.equal(observedJoin.snapshot.room.participants.length, 2); assert.equal(observedJoin.snapshot.participant.id, created.snapshot.participant.id); assert.notEqual(joined.snapshot.participant.nickname, created.snapshot.participant.nickname);
