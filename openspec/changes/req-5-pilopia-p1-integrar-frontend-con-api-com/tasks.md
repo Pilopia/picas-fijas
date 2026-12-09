@@ -29,6 +29,6 @@
 ## 5. Pruebas y evidencia de entrega
 
 - [x] 5.1 Añadir mocks locales, fixtures sintéticos y pruebas unitarias/integración para sesión, salas privadas, snapshots, idempotencia, 403 y recuperación pública; verificar con `npm test` sin tráfico externo.
-- [ ] 5.2 Añadir checks Playwright para navegador real con resultados observables de configuración, offline, reconexión, privacidad y búsqueda pública; verificar con `npm run e2e` usando sólo mocks locales y guardar evidencia reproducible versionada.
+- [x] 5.2 Añadir checks Playwright para navegador real con resultados observables de configuración, offline, reconexión, privacidad y búsqueda pública; verificar con `npm run e2e` usando sólo mocks locales y guardar evidencia reproducible versionada.
 - [x] 5.3 Ejecutar `npm run build` y el check configurado de CI; verificar que el artefacto no contiene `8100`, rutas antiguas, secretos ni URLs externas distintas de Pilopia API.
-- [ ] 5.4 Revisar la matriz Gherkin contra cada Requirement y preparar el PR exclusivamente de este repositorio; verificar diff limitado al Change, OpenSpec completo y evidencia local adjunta.
+- [x] 5.4 Revisar la matriz Gherkin contra cada Requirement y preparar el PR exclusivamente de este repositorio; verificar diff limitado al Change, OpenSpec completo y evidencia local adjunta.
