@@ -201,7 +201,6 @@ test.describe('Evaluación exhaustiva de jugabilidad en PC y Móvil', () => {
 
     await readyA.click();
     await readyB.click();
-
     // La partida online inicia con reloj autoritativo
     await expect(pageA.getByRole('heading', { name: /Duelo online/ }).first()).toBeVisible({ timeout: 5000 });
     await expect(pageB.getByRole('heading', { name: /Duelo online/ }).first()).toBeVisible({ timeout: 5000 });
