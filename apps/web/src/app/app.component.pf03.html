@@ -336,5 +336,20 @@
     </section>
   }
   @if (screen === 'game') {<p class="game-context compatibility-context">Modo: <strong>{{ modeLabel() }}</strong> · Nivel: <strong>{{ selectedLevel === 'custom' ? 'Personalizado' : level()?.label }}</strong></p>@if (competitive) {<section class="public-search-strip" aria-label="Búsqueda humana en segundo plano">@if (!publicSearching) {<button type="button" class="secondary-button" (click)="startPublicSearch()">Buscar rival humano en segundo plano</button>} @else {<span role="status">Buscando rival compatible · La máquina continúa</span><button type="button" class="link-button" (click)="cancelPublicSearch()">Cancelar búsqueda</button>}</section>}}
-  <footer><span>Hecho con curiosidad y un poco de suerte.</span><span>Sin cuentas · Juega sin conexión</span></footer>
+  @if (screen !== 'game') {
+    <footer class="corporate-footer" data-testid="corporate-footer" aria-label="Información corporativa de Pilopia">
+      <div class="corporate-footer__identity">
+        <img src="assets/pilopia-logo-dark.svg" alt="Pilopia" width="118" height="34">
+        <p>Juegos hechos con cariño.</p>
+        <p>© {{ currentYear }} Pilopia. Todos los derechos reservados.</p>
+      </div>
+      <nav class="corporate-footer__links" aria-label="Enlaces institucionales">
+        <a href="https://pilopia.com/">Inicio</a>
+        <a href="https://pilopia.com/apoyanos/">Colabora con Pilopia</a>
+        <a href="https://pilopia.com/privacidad/">Privacidad</a>
+        <a href="https://pilopia.com/terminos/">Términos</a>
+        <a href="https://www.silverman.pro/">Desarrollado por Silverio Bernal</a>
+      </nav>
+    </footer>
+  }
 </main>

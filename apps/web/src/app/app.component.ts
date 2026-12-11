@@ -12,6 +12,7 @@ type OnlineScreen = 'create-room.html' | 'join-room.html' | 'waiting.html' | 'du
 @Component({selector:'pf-root', standalone:true, imports:[CommonModule], changeDetection:ChangeDetectionStrategy.Default, templateUrl:'./app.component.pf03.html'})
 export class AppComponent implements OnDestroy {
   readonly modes = MODES; readonly levels = LEVELS; mode: ModeId = 'classic'; selectedLevel = 'classic'; theme: 'light'|'dark' = 'light'; screen: Screen = 'configuration';
+  readonly currentYear = new Date().getFullYear();
   setupTab: 'mode' | 'difficulty' = 'mode';
   setSetupTab(tab: 'mode' | 'difficulty') { this.setupTab = tab; }
   customLevel = { length: 3, repeats: false, maxAttempts: null as number | null }; customLevelError = '';

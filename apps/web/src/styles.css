@@ -87,6 +87,16 @@ body{margin:0;min-width:320px}
 .primary-button:active{transform:translateY(3px);box-shadow:none}
 button,input,select,textarea{font:inherit}input,select,textarea{font-size:16px}.mode-card,.level-row,.custom-row,.key-btn,.deduce-pill,.ctrl-btn{min-height:var(--touch-target)}
 footer{max-width:1200px;margin:24px auto 0;display:flex;justify-content:space-between;opacity:.65;font-size:12px}
+.corporate-footer{width:100%;margin-top:32px;padding:24px 28px;background:#1E1B18;color:#FFF8F4;display:flex;align-items:center;justify-content:space-between;gap:24px;border-radius:24px;opacity:1;font-size:13px;line-height:1.4}
+.corporate-footer__identity{display:grid;gap:6px;min-width:220px}
+.corporate-footer__identity img{display:block;width:118px;height:auto}
+.corporate-footer__identity p{margin:0;color:#FFF8F4}
+.corporate-footer__identity p:last-child{font-size:12px;opacity:.86}
+.corporate-footer__links{display:flex;align-items:center;justify-content:flex-end;gap:16px;flex-wrap:wrap}
+.corporate-footer__links a{color:#FFF8F4;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;border-radius:6px;padding:5px 2px}
+.corporate-footer__links a:hover{color:#FFD15C}
+.corporate-footer__links a:focus-visible{outline:3px solid #FFD15C;outline-offset:3px}
+.dark-theme .corporate-footer{background:#1E1B18;color:#FFF8F4}
 @media(max-width:760px){
   .app-shell{padding:calc(16px + env(safe-area-inset-top,0px)) max(12px,calc(12px + env(safe-area-inset-right,0px))) calc(16px + env(safe-area-inset-bottom,0px)) max(12px,calc(12px + env(safe-area-inset-left,0px)))}
   .hero{margin:32px auto 20px}
@@ -98,6 +108,9 @@ footer{max-width:1200px;margin:24px auto 0;display:flex;justify-content:space-be
   .mode-card{min-height:64px}
   .custom-row{grid-column:auto}
   footer{flex-direction:column;gap:8px}
+  .corporate-footer{align-items:flex-start;padding:22px 18px;gap:18px;border-radius:20px}
+  .corporate-footer__links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px 14px;justify-content:stretch}
+  .corporate-footer__links a{padding:7px 2px}
 }
 .app-nav{display:flex;gap:6px;margin-left:auto}
 .app-nav button,.filter-row button{border:1px solid #7047eb66;border-radius:999px;padding:8px 12px;background:transparent;color:inherit;cursor:pointer}
