@@ -18,4 +18,4 @@ La matriz ejecutable está en `e2e/req-5-pilopia-api-frontend.feature` y sus tre
 npm run e2e -- e2e/req-5-pilopia-api-frontend.spec.ts
 ```
 
-Resultado Apply: PASS, 3/3, exit 0, navegador Chromium local, sin tráfico externo. La suite completa histórica `npm run e2e` queda registrada por separado: 75/84 PASS y exit 1 por 9 fallos preexistentes en escenarios de publicación/visualización y carrera online, no en los checks de req-5.
+Resultado Apply: PASS, 3/3, exit 0, navegador Chromium local, sin tráfico externo. La suite completa `npm run e2e` también termina en PASS: 87/87, exit 0, navegador Chromium local, frontend/API locales y sin tráfico externo.
