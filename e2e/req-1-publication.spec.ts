@@ -57,6 +57,9 @@ test.describe('frontend-static-publication-validation', () => {
 
   test('reconecta una sala con WebSocket simulado dentro de la gracia sin secretos ni conexiones remotas', async ({ page }) => {
     await page.addInitScript(() => {
+      (globalThis as typeof globalThis & { __PICAS_FIJAS_CONFIG__?: { wsUrl: string } }).__PICAS_FIJAS_CONFIG__ = { wsUrl: 'ws://127.0.0.1:3000' };
+    });
+    await page.addInitScript(() => {
       class FakeSocket {
         static OPEN = 1; readyState = 0; onopen?: () => void; onmessage?: (event: MessageEvent) => void; onclose?: () => void; onerror?: () => void;
         constructor(public readonly url: string) { (window as any).__fakeSockets = ((window as any).__fakeSockets ?? 0) + 1; setTimeout(() => { this.readyState = 1; this.onopen?.(); }, 0); }
