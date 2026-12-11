@@ -44,6 +44,6 @@ test.describe('REQ-5 integración frontend con Pilopia API', () => {
     await expect(page.getByRole('heading', { name: 'Buscando rival compatible' })).toBeVisible();
     await expect(page.getByText('Tu partida contra La máquina continúa sin interrupción.')).toBeVisible();
     await page.getByRole('button', { name: 'Cancelar búsqueda' }).click();
-    await expect(page.getByRole('heading', { name: 'Buscando rival compatible' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Encuentra una partida' })).toBeVisible();
   });
 });
