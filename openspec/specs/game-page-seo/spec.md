@@ -6,7 +6,7 @@ Definir el contenido de metadata y fallback que identifica la publicación de Pi
 ## Requirements
 
 ### Requirement: Picas y Fijas expone metadatos canónicos de Pilopia
-El HTML compilado SHALL declarar title y description propios, canonical `https://pilopia.com/picas-fijas/`, robots index/follow, etiquetas sociales y VideoGame JSON-LD coherente con el juego.
+El HTML compilado SHALL declarar title y description propios, canonical `https://pilopia.com/picas-fijas/`, robots index/follow, etiquetas sociales y VideoGame JSON-LD coherente con Picas y Fijas bajo Pilopia, sin referencias corporativas visibles o metadatos históricos a Beastie Studio.
 
 #### Scenario: HTML de producción
 - **WHEN** se inspecciona el artefacto Angular compilado
