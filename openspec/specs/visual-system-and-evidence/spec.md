@@ -7,7 +7,7 @@ Establece el sistema visual local, la persistencia de tema y la trazabilidad de 
 
 ### Requirement: Temas y recursos locales
 
-La UI SHALL ofrecer tema claro y oscuro, conservar la preferencia tras recargar, usar CSS/SVG y recursos locales, y SHALL funcionar sin PrimeNG, CDN, fuentes remotas ni ilustraciones remotas en runtime. Las fuentes Fredoka, Quicksand y Outfit SHALL servirse desde el paquete local de la aplicación, y los iconos de control SHALL proceder de SVG locales. Las pantallas de duelo y carrera contra la máquina SHALL conservar controles, reloj e historial interno visibles en los viewports aplicables.
+La UI SHALL ofrecer tema claro y oscuro, conservar la preferencia tras recargar, usar CSS/SVG y recursos locales, y SHALL funcionar sin PrimeNG, CDN, fuentes remotas ni ilustraciones remotas en runtime. El logo corporativo del footer SHALL servirse desde el SVG local canónico de Pilopia. Las fuentes Fredoka, Quicksand y Outfit SHALL servirse desde el paquete local de la aplicación, y los iconos de control SHALL proceder de SVG locales. Las pantallas de duelo y carrera contra la máquina SHALL conservar controles, reloj e historial interno visibles en los viewports aplicables.
 
 #### Scenario: Preferencia de tema persistente
 
@@ -21,6 +21,11 @@ La UI SHALL ofrecer tema claro y oscuro, conservar la preferencia tras recargar,
 #### Scenario: Partida contra máquina sin scroll general
 - **WHEN** se muestra un duelo o carrera contra la máquina con historial extenso
 - **THEN** controles y reloj permanecen visibles y sólo el historial tiene desplazamiento interno
+
+#### Scenario: Footer usa recursos locales
+
+- **WHEN** se carga una vista pública que muestra el footer
+- **THEN** el logo y sus estilos se resuelven localmente sin solicitudes a pilopia.com, silverman.pro ni otros sitios externos
 
 ### Requirement: Procedencia visual y fallback
 
@@ -72,6 +77,11 @@ Verify SHALL ejecutar checks reales de navegador con el executor configurado, co
 #### Scenario: Comparación con referencias Party
 - **WHEN** se verifica el inicio y la partida clásica en los viewports móviles contractuales
 - **THEN** existe evidencia gráfica observable de la implementación comparada con `home-mobile.html` y `classic-mobile.html`, con diferencias justificadas y resultado trazable
+
+#### Scenario: Evidencia de footer corporativo
+
+- **WHEN** Playwright verifica Inicio, menú y resultados en los viewports aplicables
+- **THEN** evidencia la presencia, enlaces, foco, contraste y ausencia de intrusión del footer sin navegación externa
 
 ### Requirement: Procedencia visual de salas públicas
 
