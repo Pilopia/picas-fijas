@@ -81,9 +81,9 @@ test('genera matriz PF-07 anotada por pantalla, estado, tema y viewport', async 
       await saveShot(page, path.join(evidenceRoot, `pf07-public-offer-aceptacion-enviada-${viewport.width}x${viewport.height}-${theme}.png`));
 
       await page.getByRole('button', { name: 'Rechazar' }).click();
-      await expect(page.getByRole('heading', { name: 'Buscando rival compatible' })).toBeVisible();
-      await annotate(page, 'public-queue', 'oferta-cancelada', theme, viewport);
-      await saveShot(page, path.join(evidenceRoot, `pf07-public-queue-oferta-cancelada-${viewport.width}x${viewport.height}-${theme}.png`));
+      await expect(page.getByRole('heading', { name: 'Encuentra una partida' })).toBeVisible();
+      await annotate(page, 'public-list', 'oferta-cancelada-sin-reserva', theme, viewport);
+      await saveShot(page, path.join(evidenceRoot, `pf07-public-list-oferta-cancelada-sin-reserva-${viewport.width}x${viewport.height}-${theme}.png`));
     }
   }
 });
