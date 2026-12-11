@@ -1,7 +1,7 @@
 {
   "name": "picas-fijas",
   "private": true,
-  "workspaces": ["apps/web", "apps/api", "packages/game-core"],
+  "workspaces": ["apps/web", "packages/game-core"],
   "scripts": {"build": "npm run build -ws --if-present", "test": "npm run test -ws --if-present", "lint": "npm run lint -ws --if-present", "e2e": "playwright test", "e2e:req1": "playwright test --config=playwright.req1.config.ts e2e/req-1-publication.spec.ts", "validate:publication": "node scripts/validate-frontend-publication.mjs --build", "check": "npm run lint && npm run test && npm run build && npm run e2e"},
   "devDependencies": {"@playwright/test": "^1.52.0", "http-server": "^14.1.1", "typescript": "~5.8.2"}
 }

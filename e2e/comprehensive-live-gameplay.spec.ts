@@ -149,65 +149,30 @@ test.describe('Evaluación exhaustiva de jugabilidad en PC y Móvil', () => {
     await page.getByRole('button', { name: 'Salir' }).click();
   });
 
-  test('Partida online multijugador real contra el servidor (dos contextos de navegador)', async ({ browser }) => {
+  test('Catálogo humano y navegación privada local sin backend propio', async ({ browser }) => {
     const contextA = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const contextB = await browser.newContext({ viewport: { width: 1280, height: 720 } });
 
     const pageA = await contextA.newPage();
     const pageB = await contextB.newPage();
 
-    await pageA.addInitScript(() => {
-      (window as any).__PICAS_FIJAS_CONFIG__ = { wsUrl: 'ws://127.0.0.1:3000' };
-    });
-    await pageB.addInitScript(() => {
-      (window as any).__PICAS_FIJAS_CONFIG__ = { wsUrl: 'ws://127.0.0.1:3000' };
-    });
-
-    // Jugador A: Crear sala privada
-    await pageA.goto('/');
-    await pageA.getByRole('button', { name: /Duelo humano 1v1/ }).click();
-    await pageA.getByRole('button', { name: 'Comenzar partida' }).click();
-    await expect(pageA.getByRole('heading', { name: 'Juega con otra persona' })).toBeVisible();
-
-    await pageA.getByRole('button', { name: 'Conectar', exact: true }).click();
-    await expect(pageA.getByText('Conectado')).toBeVisible({ timeout: 5000 });
-    await pageA.locator('.online-actions button', { hasText: 'Crear sala' }).click();
-
-    // Esperar que la sala se cree y muestre el código de 5 caracteres
-    const roomCodeLocator = pageA.locator('.room-code').first();
-    await expect(roomCodeLocator).toHaveText(/[A-Z0-9]{5}/, { timeout: 5000 });
-    const roomText = await roomCodeLocator.innerText();
-    const match = roomText.match(/[A-Z0-9]{5}/);
-    expect(match).not.toBeNull();
-    const code = match ? match[0] : '';
-    expect(code.length).toBe(5);
-
-    // Jugador B: Unirse a la sala con el código
-    await pageB.goto('/');
-    await pageB.getByRole('button', { name: /Duelo humano 1v1/ }).click();
-    await pageB.getByRole('button', { name: 'Comenzar partida' }).click();
-    await pageB.getByRole('button', { name: 'Conectar', exact: true }).click();
-    await expect(pageB.getByText('Conectado')).toBeVisible({ timeout: 5000 });
-
-    await pageB.locator('#room-code').fill(code);
-    await pageB.waitForTimeout(200);
-    await pageB.locator('.online-room button', { hasText: 'Unirse a sala' }).click({ force: true });
-
-    // Ambos jugadores deben ver el estado 'Estoy listo' cuando la sala se llena
-    const readyA = pageA.getByRole('button', { name: 'Estoy listo' }).first();
-    const readyB = pageB.getByRole('button', { name: 'Estoy listo' }).first();
-    await expect(readyA).toBeVisible({ timeout: 5000 });
-    await expect(readyB).toBeVisible({ timeout: 5000 });
-
-    await readyA.click();
-    await readyB.click();
-    // La partida online inicia con reloj autoritativo
-    await expect(pageA.getByRole('heading', { name: /Duelo online/ }).first()).toBeVisible({ timeout: 5000 });
-    await expect(pageB.getByRole('heading', { name: /Duelo online/ }).first()).toBeVisible({ timeout: 5000 });
-
-    // Jugador A envía una tentativa autoritativa
-    await pageA.locator('#online-duel-guess').fill('1234');
-    await pageA.getByRole('button', { name: 'Confirmar tentativa' }).first().click();
+    for (const page of [pageA, pageB]) {
+      const externalRequests: string[] = [];
+      page.on('request', (request) => {
+        if (/api\.pilopia\.com|:3000|:8100|github\.com|drive\.google\.com/i.test(request.url())) externalRequests.push(request.url());
+      });
+      await page.goto('/');
+      await page.getByRole('button', { name: /Duelo humano 1v1/ }).click();
+      await page.getByRole('button', { name: 'Comenzar partida' }).click();
+      await expect(page.getByRole('heading', { name: 'Juega con otra persona' })).toBeVisible();
+      await expect(page.getByText('tu credencial privada no se comparte')).toBeVisible();
+      await expect(page.locator('[data-screen-catalog] button')).toHaveCount(9);
+      await page.locator('[data-screen="reconnect.html"]').click();
+      await expect(page.getByRole('heading', { name: 'Conexión pausada' })).toBeVisible();
+      const legacyHrefs = await page.locator('a[href]').evaluateAll((links) => links.map((link) => link.getAttribute('href')).filter((href) => /api\.pilopia\.com|:3000|:8100/i.test(href ?? '')));
+      expect(legacyHrefs).toEqual([]);
+      expect(externalRequests).toEqual([]);
+    }
 
     await pageA.screenshot({ path: path.join(evidenceDir, '07-online-playerA-390x844.png') });
     await pageB.screenshot({ path: path.join(evidenceDir, '08-online-playerB-1280x720.png') });

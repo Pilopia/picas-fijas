@@ -15,6 +15,45 @@ const states = [
 async function enterOnline(page: Page) {
   await page.addInitScript(() => {
     (globalThis as typeof globalThis & { __PICAS_FIJAS_CONFIG__?: { wsUrl: string } }).__PICAS_FIJAS_CONFIG__ = { wsUrl: 'ws://127.0.0.1:3000' };
+    class LocalOnlineSocket {
+      static readonly OPEN = 1;
+      readonly readyState = LocalOnlineSocket.OPEN;
+      onclose: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      onmessage: ((event: MessageEvent) => void) | null = null;
+      onopen: (() => void) | null = null;
+      private phase: 'waiting' | 'ready' | 'playing' | 'reconnecting' | 'finished' = 'waiting';
+      private roomCode = '';
+
+      constructor() {
+        queueMicrotask(() => this.onopen?.());
+      }
+
+      send(raw: string) {
+        const command = JSON.parse(raw) as { commandId: string; type: string };
+        if (command.type === 'create') {
+          this.roomCode = 'LOCAL1';
+          this.phase = 'ready';
+        } else if (command.type === 'ready' || command.type === 'rematch') {
+          this.phase = 'playing';
+        } else if (command.type === 'restart') {
+          this.phase = 'finished';
+        } else if (command.type === 'resign') {
+          this.phase = 'finished';
+        }
+        const outcome = command.type === 'resign' ? { outcome: 'victoria', reason: 'resignation' } : { outcome: 'interrupción', reason: 'restart' };
+        const snapshot = {
+          room: { code: this.roomCode, phase: this.phase },
+          ...(this.phase === 'finished' ? { cycle: { result: outcome } } : {}),
+        };
+        queueMicrotask(() => this.onmessage?.({ data: JSON.stringify({ protocolVersion: 'v1', commandId: command.commandId, accepted: true, snapshot }) } as MessageEvent));
+      }
+
+      close() {
+        this.onclose?.();
+      }
+    }
+    Object.defineProperty(window, 'WebSocket', { configurable: true, value: LocalOnlineSocket });
   });
   await page.goto('/');
   await page.getByRole('button', { name: /Duelo humano 1v1/ }).click();
@@ -69,28 +108,23 @@ async function ready(page: Page) {
   await button.click();
 }
 
-test('recorre abandono, interrupción y revancha con dos navegadores reales', async ({ browser }) => {
-  const first = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  const second = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  const code = await createRoom(first);
-  await joinRoom(second, code);
-  await expect(first.getByText('Sala llena: ambos participantes deben estar listos.')).toBeVisible();
-  await ready(first); await ready(second);
-  await expect(first.locator('[data-route-screen="duel-online-mobile.html"]')).toBeVisible();
+test('recorre interrupción, revancha y abandono con el transporte local simulado', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const code = await createRoom(page);
+  expect(code).toBe('LOCAL1');
+  await ready(page);
+  await expect(page.locator('[data-route-screen="duel-online-mobile.html"]')).toBeVisible();
 
-  await first.locator('[data-screen="reconnect.html"]').click();
-  await first.getByRole('button', { name: 'Informar interrupción' }).click();
-  await expect(first.locator('[data-route-screen="results.html"]')).toBeVisible();
-  await expect(first.getByText('Interrupción neutral')).toBeVisible();
+  await page.locator('[data-screen="reconnect.html"]').click();
+  await page.getByRole('button', { name: 'Informar interrupción' }).click();
+  await expect(page.locator('[data-route-screen="results.html"]')).toBeVisible();
+  await expect(page.locator('[data-route-screen="results.html"] [role="status"]')).toContainText('Interrupción');
 
-  await second.locator('[data-screen="results.html"]').click();
-  await second.getByRole('button', { name: 'Solicitar revancha' }).click();
-  await first.getByRole('button', { name: 'Solicitar revancha' }).click();
-  await expect(first.locator('[data-route-screen="duel-online-mobile.html"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Solicitar revancha' }).click();
+  await expect(page.locator('[data-route-screen="duel-online-mobile.html"]')).toBeVisible();
 
-  await first.locator('[data-screen="reconnect.html"]').click();
-  await first.getByRole('button', { name: 'Renunciar' }).click();
-  await expect(first.locator('[data-route-screen="results.html"]')).toBeVisible();
-  await expect(first.locator('[data-route-screen="results.html"] [role="status"]')).toContainText(/Victoria|Empate|Abandono/);
-  await first.close(); await second.close();
+  await page.locator('[data-screen="reconnect.html"]').click();
+  await page.getByRole('button', { name: 'Renunciar' }).click();
+  await expect(page.locator('[data-route-screen="results.html"]')).toBeVisible();
+  await expect(page.locator('[data-route-screen="results.html"] [role="status"]')).toContainText('Victoria');
 });
