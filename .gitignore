@@ -1,6 +1,7 @@
 node_modules
 apps/web/test/.compiled/
 apps/*/dist/
-playwright-report/test-results/
+playwright-report/
+test-results/
 *.tsbuildinfo
 .angular/
