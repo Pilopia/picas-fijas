@@ -1,17 +1,23 @@
-name: Deploy frontend to GitHub Pages
+name: Picas y Fijas | staging LAN
+
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
+  actions: read
+
 concurrency:
-  group: pages
+  group: picas-fijas-staging-${{ github.ref }}
   cancel-in-progress: false
+
 jobs:
   build:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,19 +41,50 @@ jobs:
           touch .nojekyll
           cd "$GITHUB_WORKSPACE"
           node scripts/check-seo-artifact.mjs
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: apps/web/dist/web/browser
-  deploy:
+
+  deploy-and-verify:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: [self-hosted, linux, x64, picas-fijas-deploy]
+    timeout-minutes: 30
     steps:
-      - uses: actions/deploy-pages@v4
-        id: deployment
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run test --workspace=@picas-fijas/game-core
+      - run: npm run test --workspace=@picas-fijas/web
+      - run: npm run build --workspace=@picas-fijas/web -- --base-href /picas-fijas/
+      - name: Prepare static site
+        env:
+          WS_URL: ${{ vars.PICAS_WS_URL }}
+        run: |
+          cd apps/web/dist/web/browser
+          test -s index.html
+          test -s assets/runtime-config.js
+          node -e 'const fs=require("node:fs"); fs.appendFileSync("assets/runtime-config.js", "\nif ("+JSON.stringify(process.env.WS_URL || "")+") globalThis.__PICAS_FIJAS_CONFIG__.wsUrl = "+JSON.stringify(process.env.WS_URL || "")+";\n");'
+          cp index.html 404.html
+          touch .nojekyll
+          cd "$GITHUB_WORKSPACE"
+          node scripts/check-seo-artifact.mjs
+      - name: Build and start LAN-only container
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          docker build --pull -t picas-fijas-staging:${SOURCE_SHA} -f Dockerfile.staging .
+          docker rm -f picas-fijas-staging >/dev/null 2>&1 || true
+          docker run -d --name picas-fijas-staging --restart unless-stopped \
+            --read-only --cap-drop ALL --cap-add CHOWN --cap-add SETGID --cap-add SETUID --security-opt no-new-privileges \
+            --tmpfs /var/cache/nginx:rw,noexec,nosuid,size=16m \
+            --tmpfs /var/run:rw,noexec,nosuid,size=1m \
+            --publish 192.168.0.194:8102:8080 picas-fijas-staging:${SOURCE_SHA}
+          for i in $(seq 1 30); do curl --fail --silent http://192.168.0.194:8102/picas-fijas/ >/dev/null && break; sleep 2; done
+          curl --fail --silent http://192.168.0.194:8102/picas-fijas/ >/dev/null
+      - name: Upload tested artifact for promotion
+        uses: actions/upload-artifact@v4
+        with:
+          name: picas-fijas-pages-${{ github.sha }}
+          path: apps/web/dist/web/browser
+          if-no-files-found: error
+          retention-days: 90
