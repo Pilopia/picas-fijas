@@ -104,6 +104,8 @@ jobs:
           rm -rf /tmp/picas-staging-ctx /tmp/picas-staging.nginx.conf /tmp/picas-staging.Dockerfile
           for i in $(seq 1 30); do curl --fail --silent http://192.168.0.194:8102/picas-fijas/ >/dev/null && break; sleep 2; done
           curl --fail --silent http://192.168.0.194:8102/picas-fijas/ >/dev/null
+      - name: Install dependencies for Chromium staging E2E
+        run: npm ci
       - name: Run staging E2E checks
         env:
           PICAS_STAGING_URL: http://192.168.0.194:8102
