@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -26,6 +27,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(footer).toContainText('Juegos hechos con cariño.');
       await expect(footer).toContainText(`© ${new Date().getFullYear()} Pilopia. Todos los derechos reservados.`);
       await expect(footer.locator('img')).toHaveAttribute('src', 'assets/pilopia-logo-dark.svg');
+      await expect(footer.locator('img')).toHaveAttribute('alt', 'Pilopia');
       for (const [label, href] of Object.entries(footerLinks)) await expect(footer.getByRole('link', { name: label })).toHaveAttribute('href', href);
       await footer.getByRole('link', { name: 'Inicio' }).focus();
       await page.keyboard.press('Tab');
@@ -54,7 +56,9 @@ test('el footer no invade una partida activa y el shell conserva el scroll contr
 });
 
 test('el logo corporativo permanece empaquetado como recurso local', async () => {
-  const logo = fs.readFileSync(path.resolve('apps/web/src/assets/pilopia-logo-dark.svg'), 'utf8');
-  expect(logo).toContain('viewBox="0 0 420 112"');
-  expect(logo).toContain('stroke="#FFF8F4"');
+  const bytes = fs.readFileSync(path.resolve('apps/web/src/assets/pilopia-logo-dark.svg'));
+  const logo = bytes.toString('utf8');
+  expect(logo).toContain('viewBox="0 0 204 56"');
+  const blob = Buffer.concat([Buffer.from(`blob ${bytes.length}\0`), bytes]);
+  expect(createHash('sha1').update(blob).digest('hex')).toBe('aadcb04d72b69449660b60fab32ce7e45e5ed8ee');
 });
